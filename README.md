@@ -1,3 +1,5 @@
 # LECTOR_ZEN
 
-hola la fecha hoy es 12 dic 2026
+lector de textos
+
+https://solucionesinformaticaslc.github.io/LECTOR_ZEN/
