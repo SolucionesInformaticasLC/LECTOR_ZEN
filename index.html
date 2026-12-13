@@ -154,6 +154,46 @@
       --success: #0d9488;
       --warning: #d97706;
     }
+    [data-theme="terminal"] {
+      --bg-app: #040905;
+      --bg-surface: #071109;
+      --bg-elevated: #0c1b0f;
+      --bg-paper: #050c07;
+      --bg-block-active: #122d18;
+      --border-subtle: #163b1f;
+      --border-strong: #236332;
+      --text-main: #c7ffd4;
+      --text-secondary: #68eb8b;
+      --text-muted: #3ea359;
+      --accent: #22c55e;
+      --accent-contrast: #031507;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --word-mark-bg: rgba(34, 197, 94, 0.38);
+      --word-mark-text: #ecfdf5;
+      --danger: #f87171;
+      --success: #4ade80;
+      --warning: #facc15;
+    }
+    [data-theme="blue"] {
+      --bg-app: #071329;
+      --bg-surface: #0c1d3b;
+      --bg-elevated: #132a52;
+      --bg-paper: #091833;
+      --bg-block-active: #1a3d75;
+      --border-subtle: #1f3f75;
+      --border-strong: #3563ad;
+      --text-main: #eff6ff;
+      --text-secondary: #93c5fd;
+      --text-muted: #6794cc;
+      --accent: #38bdf8;
+      --accent-contrast: #041529;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --word-mark-bg: rgba(56, 189, 248, 0.36);
+      --word-mark-text: #ffffff;
+      --danger: #fb7185;
+      --success: #34d399;
+      --warning: #fbbf24;
+    }
 
     * { box-sizing: border-box; }
     html, body {
@@ -717,15 +757,28 @@
 
           <div class="settings-section">
             <h3>Apariencia y tipografía</h3>
-            <select id="themeSelect" class="select-ctrl">
-              <option value="dark">Tema: Oscuro</option>
-              <option value="light">Tema: Claro</option>
-              <option value="sepia">Tema: Sepia</option>
-              <option value="high-contrast">Tema: Alto Contraste</option>
-              <option value="gothic">Tema: Gótico</option>
-              <option value="celestes">Tema: Celestes</option>
-              <option value="vampire">Tema: Vampiro</option>
+            <select id="themeSelect" class="select-ctrl" style="display:none;">
+              <option value="dark">Dark</option>
+              <option value="high-contrast">Alto Contraste</option>
+              <option value="terminal">Terminal</option>
+              <option value="light">Light</option>
+              <option value="blue">Blue</option>
+              <option value="gothic">Gothic</option>
+              <option value="vampire">Vampire</option>
+              <option value="sepia">Sepia</option>
+              <option value="celestes">Celestes</option>
             </select>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;" id="themeGrid">
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="dark">Dark</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="high-contrast">Alto Contraste</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="terminal">Terminal</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="light">Light</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="blue">Blue</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="gothic">Gothic</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="vampire">Vampire</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="sepia">Sepia</button>
+              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="celestes">Celestes</button>
+            </div>
             <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
               <button type="button" class="seg-btn active" data-font="serif">Serif</button>
               <button type="button" class="seg-btn" data-font="sans">Sans</button>
@@ -792,13 +845,15 @@
               <button type="button" class="icon-btn" id="quickFontInc"><strong>A+</strong></button>
             </div>
             <select id="quickThemeSelect" class="select-ctrl">
-              <option value="dark">Oscuro</option>
-              <option value="light">Claro</option>
-              <option value="sepia">Sepia</option>
+              <option value="dark">Dark</option>
               <option value="high-contrast">Alto Contraste</option>
-              <option value="gothic">Gótico</option>
+              <option value="terminal">Terminal</option>
+              <option value="light">Light</option>
+              <option value="blue">Blue</option>
+              <option value="gothic">Gothic</option>
+              <option value="vampire">Vampire</option>
+              <option value="sepia">Sepia</option>
               <option value="celestes">Celestes</option>
-              <option value="vampire">Vampiro</option>
             </select>
           </div>
           <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
@@ -1016,6 +1071,7 @@
     els.btnAutoplayToggle.textContent = `🔁 Autoplay: ${prefs.autoplayPlaylist ? 'ON' : 'OFF'}`;
     els.btnAutoplayToggle.style.borderColor = prefs.autoplayPlaylist ? 'var(--accent)' : 'var(--border-subtle)';
     els.btnAutoplayToggle.style.color = prefs.autoplayPlaylist ? 'var(--accent)' : 'var(--text-secondary)';
+    document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('btn-primary', b.dataset.themeBtn === prefs.theme));
     document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === prefs.fontFamily));
     document.querySelectorAll('[data-width]').forEach(b => b.classList.toggle('active', b.dataset.width === prefs.readingWidth));
     document.querySelectorAll('#nfStickyLayoutSwitch [data-nflayout]').forEach(b => b.classList.toggle('active', b.dataset.nflayout === (prefs.catalogLayout || 'rows')));
@@ -2854,6 +2910,7 @@
   }
 
   els.themeSelect.onchange = () => { prefs.theme = els.themeSelect.value; applyThemeAndTypography(); };
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.themeBtn; applyThemeAndTypography(); });
   if ($('quickThemeSelect')) $('quickThemeSelect').onchange = () => { prefs.theme = $('quickThemeSelect').value; applyThemeAndTypography(); };
   if ($('quickRateRange')) $('quickRateRange').oninput = () => { prefs.rate = parseFloat($('quickRateRange').value); applyThemeAndTypography(); updatePlayerUI(buildBlocks(getActiveItem()?.texto || '', getActiveItem()?.reglasPronunciacion || [])); };
   if ($('btnQuickSettings')) $('btnQuickSettings').onclick = () => { $('quickSettingsPop').classList.toggle('open'); };
