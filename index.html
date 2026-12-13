@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LECTOR ZEN</title>
+  <title>Lector Universal — Texto, Documentos y Web a Voz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -658,7 +658,6 @@
     <div style="display:flex;align-items:center;gap:8px;">
       <button type="button" class="btn" id="btnNewDoc">+ Nuevo</button>
       <button type="button" class="btn" id="btnToggleCatalog">Catálogo</button>
-      <button type="button" class="btn desktop-only" id="btnFocusMode">Enfoque</button>
     </div>
   </header>
 
@@ -829,8 +828,6 @@
           <button type="button" class="btn" id="btnSearchInText" title="Buscar">🔍</button>
           <button type="button" class="btn tabular-nums" id="btnQuickSettings" title="Ajustes rápidos de lectura y voz">⚙ <span id="quickRateTag">1.2x</span></button>
           <button type="button" class="btn" id="btnToggleEdit">Editar</button>
-          <button type="button" class="btn" id="btnCopyText" title="Copiar">Copiar</button>
-          <button type="button" class="btn" id="btnSaveTxt" title="Descargar .TXT">.TXT</button>
         </div>
 
         <div class="quick-settings-pop" id="quickSettingsPop">
@@ -1081,14 +1078,13 @@
     document.querySelectorAll('#nfStickyLayoutSwitch [data-nflayout]').forEach(b => b.classList.toggle('active', b.dataset.nflayout === (prefs.catalogLayout || 'rows')));
     const isFs = !!prefs.sidebarFullscreen;
     els.sidebar.classList.toggle('fullscreen', isFs);
-    els.sidebar.classList.toggle('hidden-desktop', !isFs && !!prefs.focusMode);
+    els.sidebar.classList.remove('hidden-desktop');
     $('mainCol').style.display = isFs ? 'none' : 'flex';
     $('libCompactControls').style.display = isFs ? 'none' : 'flex';
     $('btnCloseDrawer').style.display = isFs ? 'none' : '';
     $('btnExpandSidebar').textContent = isFs ? '◧ Vista lateral' : '⛶ Expandir';
     $('btnToggleCatalog').textContent = isFs ? 'Vista lateral' : 'Catálogo';
     $('btnToggleCatalog').className = isFs ? 'btn btn-primary' : 'btn';
-    $('btnFocusMode').textContent = prefs.focusMode ? 'Mostrar panel' : 'Enfoque';
     persistPrefs();
   }
 
@@ -1363,11 +1359,8 @@
     const sort = prefs.librarySort || els.libSortSelect.value || 'created';
     const sorted = getSortedLibrary(library, sort);
     const list = sorted.filter(i => {
-      if (prefs.sidebarFullscreen && catalogCategory !== 'all') {
-        if (catalogCategory === 'in-progress' && !(i.porcentaje > 0 && i.porcentaje < 100)) return false;
-        if (catalogCategory === 'docs' && !['pdf', 'docx', 'doc', 'txt'].includes(i.sourceType)) return false;
-        if (catalogCategory === 'web' && !['url', 'html'].includes(i.sourceType)) return false;
-        if (catalogCategory === 'notes' && i.sourceType !== 'text') return false;
+      if (prefs.sidebarFullscreen && catalogCategory === 'in-progress') {
+        if (!(i.porcentaje > 0 && i.porcentaje < 100)) return false;
       }
       return !q || (i.titulo || '').toLowerCase().includes(q) || (i.texto || '').toLowerCase().includes(q) || (i.sourceUrl || '').toLowerCase().includes(q);
     });
@@ -1385,10 +1378,7 @@
       top.className = 'nf-topbar';
       const cats = [
         { id: 'all', label: 'Todos' },
-        { id: 'in-progress', label: 'En curso' },
-        { id: 'docs', label: 'Documentos' },
-        { id: 'web', label: 'Web' },
-        { id: 'notes', label: 'Notas' }
+        { id: 'in-progress', label: 'En curso' }
       ];
       top.innerHTML = `
         <div class="nf-topbar-left">
@@ -1398,7 +1388,6 @@
           </div>
         </div>
         <div class="nf-topbar-right">
-          <input type="text" id="nfSearch" class="input-ctrl" style="width:210px;" value="${escapeHtml(els.libSearchInput.value || '')}" placeholder="Buscar lecturas..." />
           <select id="nfSort" class="select-ctrl">
             <option value="created" ${sort === 'created' ? 'selected' : ''}>Orden: Creación</option>
             <option value="custom" ${sort === 'custom' ? 'selected' : ''}>Orden: Manual</option>
@@ -1414,14 +1403,6 @@
       top.querySelector('#nfCatSeg').onclick = (e) => {
         const b = e.target.closest('[data-cat]');
         if (b) { catalogCategory = b.dataset.cat; renderLibrary(); }
-      };
-      const nfSearch = top.querySelector('#nfSearch');
-      nfSearch.oninput = () => {
-        els.libSearchInput.value = nfSearch.value;
-        const pos = nfSearch.selectionStart;
-        renderLibrary();
-        const fresh = $('nfSearch');
-        if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); }
       };
       top.querySelector('#nfSort').onchange = (e) => {
         prefs.librarySort = e.target.value; els.libSortSelect.value = e.target.value; persistPrefs(); renderLibrary();
@@ -2422,11 +2403,8 @@
         const q = (els.libSearchInput.value || '').trim().toLowerCase();
         const sorted = getSortedLibrary(library, prefs.librarySort || 'created');
         const visible = sorted.filter(i => {
-          if (prefs.sidebarFullscreen && catalogCategory !== 'all') {
-            if (catalogCategory === 'in-progress' && !(i.porcentaje > 0 && i.porcentaje < 100)) return false;
-            if (catalogCategory === 'docs' && !['pdf', 'docx', 'doc', 'txt'].includes(i.sourceType)) return false;
-            if (catalogCategory === 'web' && !['url', 'html'].includes(i.sourceType)) return false;
-            if (catalogCategory === 'notes' && i.sourceType !== 'text') return false;
+          if (prefs.sidebarFullscreen && catalogCategory === 'in-progress') {
+            if (!(i.porcentaje > 0 && i.porcentaje < 100)) return false;
           }
           return !q || (i.titulo || '').toLowerCase().includes(q) || (i.texto || '').toLowerCase().includes(q) || (i.sourceUrl || '').toLowerCase().includes(q);
         });
@@ -2799,7 +2777,6 @@
   $('btnMobileMenu').onclick = () => { els.sidebar.classList.add('mobile-open'); els.drawerBackdrop.classList.add('visible'); };
   $('btnCloseDrawer').onclick = closeMobileDrawer;
   els.drawerBackdrop.onclick = closeMobileDrawer;
-  $('btnFocusMode').onclick = () => { prefs.focusMode = !prefs.focusMode; prefs.sidebarFullscreen = false; applyThemeAndTypography(); };
   $('btnExpandSidebar').onclick = toggleSidebarFullscreen;
   $('btnToggleCatalog').onclick = toggleSidebarFullscreen;
 
@@ -2938,16 +2915,6 @@
 
   els.docTitleInput.oninput = () => { const it = getActiveItem(); if (it) { it.titulo = els.docTitleInput.value; it.updatedAt = Date.now(); persistLibrary(); renderLibrary(); } };
   els.btnToggleEdit.onclick = () => { isEditing = !isEditing; renderReader(); };
-  $('btnCopyText').onclick = async () => {
-    const it = getActiveItem(); if (!it?.texto.trim()) return;
-    await navigator.clipboard.writeText(it.texto); setStatus('Texto copiado.');
-  };
-  $('btnSaveTxt').onclick = () => {
-    const it = getActiveItem(); if (!it?.texto.trim()) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([it.texto], { type: 'text/plain;charset=utf-8' }));
-    a.download = `${(it.titulo || 'lectura').replace(/[^a-zA-Z0-9_\- ]/g, '_')}.txt`; a.click();
-  };
   $('btnSearchInText').onclick = () => {
     const q = els.searchInTextInput.value.trim().toLowerCase(), it = getActiveItem();
     if (!q || !it) return;
