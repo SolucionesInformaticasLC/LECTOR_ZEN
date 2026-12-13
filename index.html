@@ -619,7 +619,7 @@
       #btnMobileMenu, #btnCloseDrawer { width: 40px; height: 40px; padding: 0; }
       .source-bar .segmented { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
       .source-bar .seg-btn { text-align: center; padding: 6px 4px; }
-      #urlForm, #btnTriggerFile { width: 100%; flex: 1 0 100%; }
+      #btnTriggerFile { width: 100%; flex: 1 0 100%; }
       .multi-url-top { flex-direction: column; }
       .multi-url-btns { flex-direction: row; width: 100%; justify-content: space-between; }
       #statusBanner { display: none; }
@@ -668,12 +668,6 @@
         <button type="button" class="seg-btn" data-mode="url">URL</button>
         <button type="button" class="seg-btn" data-mode="html">HTML</button>
       </div>
-
-      <form id="urlForm" style="display:none;flex:1;gap:6px;min-width:0;">
-        <input type="text" id="urlInput" class="input-ctrl" style="flex:1;min-width:0;" placeholder="https://ejemplo.com/articulo..." />
-        <button type="submit" class="btn btn-primary" id="btnExtractUrl">Extraer</button>
-        <button type="button" class="btn" id="btnToggleMultiUrl" title="Pegar texto con varias URLs mezcladas">Varias URLs</button>
-      </form>
 
       <button type="button" id="btnTriggerFile" class="btn" style="display:none;flex:1;">
         Seleccionar PDF, Word (.docx/.doc) o TXT
@@ -1022,7 +1016,7 @@
 
   const $ = (id) => document.getElementById(id);
   const els = {
-    fileInput: $('fileInput'), urlForm: $('urlForm'), urlInput: $('urlInput'),
+    fileInput: $('fileInput'),
     btnTriggerFile: $('btnTriggerFile'), statusBanner: $('statusBanner'),
     rawHtmlBar: $('rawHtmlBar'), rawHtmlInput: $('rawHtmlInput'),
     sidebar: $('sidebar'), drawerBackdrop: $('drawerBackdrop'),
@@ -2858,7 +2852,6 @@
   }
 
   let isExtractingUrls = false;
-  let showMultiUrlDrawer = true;
   let urlBatchReport = [];
 
   function updateMultiUrlPreview() {
@@ -2932,14 +2925,13 @@
     updateMultiUrlPreview();
   }
 
-  async function processUrlList(rawText, source) {
+  async function processUrlList(rawText) {
     if (!rawText.trim() || isExtractingUrls) return;
     const { validUrls, invalidUrls } = extractUrlsFromText(rawText);
     const initial = invalidUrls.map(inv => ({ url: inv.raw, status: 'invalid', detail: inv.reason }));
 
     if (!validUrls.length) {
       urlBatchReport = initial;
-      showMultiUrlDrawer = true;
       $('multiUrlBar').classList.add('visible');
       renderMultiUrlReport();
       setStatus(invalidUrls.length ? `${invalidUrls.length} URL(s) no válidas y ninguna válida.` : 'No se encontró ninguna URL válida.');
@@ -2947,12 +2939,8 @@
     }
 
     isExtractingUrls = true;
-    $('btnExtractUrl').disabled = true;
     urlBatchReport = [...initial];
-    if (source === 'multi' || validUrls.length > 1 || invalidUrls.length > 0) {
-      showMultiUrlDrawer = true;
-      $('multiUrlBar').classList.add('visible');
-    }
+    $('multiUrlBar').classList.add('visible');
     renderMultiUrlReport();
 
     const succeeded = [];
@@ -3009,8 +2997,7 @@
 
       const hasProblems = failedCount > 0 || invalidUrls.length > 0;
       if (!hasProblems) {
-        if (source === 'single') els.urlInput.value = '';
-        else $('multiUrlInput').value = '';
+        $('multiUrlInput').value = '';
         const textTab = document.querySelector('#sourceTabs [data-mode="text"]');
         if (textTab) textTab.click();
         setStatus(succeeded.length === 1 ? 'Artículo extraído y guardado.' : `${succeeded.length} enlaces extraídos y guardados.`);
@@ -3019,7 +3006,6 @@
       }
     } finally {
       isExtractingUrls = false;
-      $('btnExtractUrl').disabled = false;
       $('multiUrlProgress').textContent = '';
       updateMultiUrlPreview();
       renderMultiUrlReport();
@@ -3045,24 +3031,18 @@
     document.querySelectorAll('#sourceTabs .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const mode = btn.dataset.mode;
-    els.urlForm.style.display = mode === 'url' ? 'flex' : 'none';
     els.btnTriggerFile.style.display = mode === 'file' ? 'inline-flex' : 'none';
-    els.statusBanner.style.display = (mode === 'text' || mode === 'html') ? 'inline' : 'none';
+    els.statusBanner.style.display = (mode === 'text' || mode === 'html' || mode === 'url') ? 'inline' : 'none';
+    if (mode === 'url') els.statusBanner.textContent = 'Pega una o varias URLs debajo para extraer los artículos';
+    else if (mode === 'html') els.statusBanner.textContent = 'Pega el código HTML debajo para extraer el artículo';
     els.rawHtmlBar.classList.toggle('visible', mode === 'html');
-    $('multiUrlBar').classList.toggle('visible', mode === 'url' && showMultiUrlDrawer);
-    $('btnToggleMultiUrl').classList.toggle('btn-primary', showMultiUrlDrawer);
+    $('multiUrlBar').classList.toggle('visible', mode === 'url');
     if (mode === 'url') updateMultiUrlPreview();
     if (mode === 'file') els.fileInput.click();
   };
 
-  $('btnToggleMultiUrl').onclick = () => {
-    showMultiUrlDrawer = !showMultiUrlDrawer;
-    $('multiUrlBar').classList.toggle('visible', showMultiUrlDrawer);
-    $('btnToggleMultiUrl').classList.toggle('btn-primary', showMultiUrlDrawer);
-    updateMultiUrlPreview();
-  };
   $('multiUrlInput').oninput = updateMultiUrlPreview;
-  $('btnExtractMultiUrls').onclick = () => processUrlList($('multiUrlInput').value, 'multi');
+  $('btnExtractMultiUrls').onclick = () => processUrlList($('multiUrlInput').value);
   $('btnClearMultiUrls').onclick = () => {
     if (isExtractingUrls) return;
     $('multiUrlInput').value = '';
@@ -3072,10 +3052,6 @@
 
   els.btnTriggerFile.onclick = () => els.fileInput.click();
   els.fileInput.onchange = (e) => handleFiles(e.target.files);
-  els.urlForm.onsubmit = async (e) => {
-    e.preventDefault();
-    await processUrlList(els.urlInput.value, 'single');
-  };
   $('btnProcessHtml').onclick = () => {
     try {
       addDoc(extractFromHtml(els.rawHtmlInput.value, 'HTML manual', 'html'));
