@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lector ZEN</title>
+  <title>Lector Universal — Texto, Documentos y Web a Voz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -248,6 +248,32 @@
       flex: 1; height: 64px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-subtle);
       background: var(--bg-surface); color: var(--text-main); font-family: 'JetBrains Mono', monospace; font-size: 12px; resize: none; outline: none;
     }
+    .multi-url-bar {
+      display: none; flex-direction: column; gap: 8px; padding: 10px 14px;
+      background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);
+    }
+    .multi-url-bar.visible { display: flex; }
+    .multi-url-top { display: flex; gap: 8px; align-items: flex-start; }
+    .multi-url-top textarea {
+      flex: 1; min-height: 68px; max-height: 150px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);
+      font-family: inherit; font-size: 12px; resize: vertical; outline: none;
+    }
+    .multi-url-top textarea:focus { border-color: var(--accent); }
+    .multi-url-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .multi-url-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--text-secondary); }
+    .multi-url-report {
+      display: none; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto;
+      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); font-size: 11px;
+    }
+    .multi-url-report.visible { display: flex; }
+    .multi-url-report-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 4px; border-bottom: 1px solid var(--border-subtle); font-weight: 600;
+    }
+    .multi-url-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .multi-url-row-main { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .multi-url-row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
 
     /* Main Workspace */
     .workspace { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
@@ -594,6 +620,8 @@
       .source-bar .segmented { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
       .source-bar .seg-btn { text-align: center; padding: 6px 4px; }
       #urlForm, #btnTriggerFile { width: 100%; flex: 1 0 100%; }
+      .multi-url-top { flex-direction: column; }
+      .multi-url-btns { flex-direction: row; width: 100%; justify-content: space-between; }
       #statusBanner { display: none; }
       .doc-toolbar { padding: 8px 10px; }
       .doc-toolbar-actions { width: 100%; justify-content: space-between; }
@@ -644,6 +672,7 @@
       <form id="urlForm" style="display:none;flex:1;gap:6px;min-width:0;">
         <input type="text" id="urlInput" class="input-ctrl" style="flex:1;min-width:0;" placeholder="https://ejemplo.com/articulo..." />
         <button type="submit" class="btn btn-primary" id="btnExtractUrl">Extraer</button>
+        <button type="button" class="btn" id="btnToggleMultiUrl" title="Pegar texto con varias URLs mezcladas">Varias URLs</button>
       </form>
 
       <button type="button" id="btnTriggerFile" class="btn" style="display:none;flex:1;">
@@ -661,6 +690,21 @@
     </div>
   </header>
 
+  <div class="multi-url-bar" id="multiUrlBar">
+    <div class="multi-url-top">
+      <textarea id="multiUrlInput" placeholder="Pega aquí texto, notas o listas con una o varias URLs mezcladas (se creará un ítem de lectura por cada enlace válido)..."></textarea>
+      <div class="multi-url-btns">
+        <button type="button" class="btn btn-primary" id="btnExtractMultiUrls" disabled>🌐 Extraer URLs</button>
+        <button type="button" class="btn" id="btnClearMultiUrls" style="display:none;">Limpiar</button>
+      </div>
+    </div>
+    <div class="multi-url-meta">
+      <span id="multiUrlCounts">Pega texto libre con enlaces mezclados; las URLs inválidas o fallidas se registran sin detener las demás.</span>
+      <span id="multiUrlProgress" style="color:var(--accent);font-weight:600;"></span>
+    </div>
+    <div class="multi-url-report" id="multiUrlReport"></div>
+  </div>
+
   <div class="raw-html-bar" id="rawHtmlBar">
     <textarea id="rawHtmlInput" placeholder="Pega aquí el código fuente HTML de cualquier página web..."></textarea>
     <button type="button" class="btn btn-primary" id="btnProcessHtml">Procesar HTML</button>
@@ -675,13 +719,6 @@
         <div class="segmented">
           <button type="button" class="seg-btn active" id="tabLibraryBtn">Biblioteca (<span id="libCount">0</span>)</button>
           <button type="button" class="seg-btn" id="tabSettingsBtn">Ajustes</button>
-        </div>
-        <div class="nf-sticky-layout" id="nfStickyLayoutWrap">
-          <div class="segmented" id="nfStickyLayoutSwitch" style="max-width:none;">
-            <button type="button" class="seg-btn active" data-nflayout="rows">Filas</button>
-            <button type="button" class="seg-btn" data-nflayout="grid">Cuadrícula</button>
-            <button type="button" class="seg-btn" data-nflayout="list">Lista</button>
-          </div>
         </div>
         <div class="sidebar-tabs-right" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button type="button" class="btn" id="btnExpandSidebar" title="Expandir catálogo a pantalla completa">⛶ Expandir</button>
@@ -918,8 +955,8 @@
   const defaultListFields = { index: true, source: true, date: true, stats: true, progress: true, actions: true };
   const defaultPrefs = {
     theme: 'dark', fontFamily: 'serif', fontSize: 18, readingWidth: '760px',
-    sidebarWidth: 380, sidebarFullscreen: false, catalogLayout: 'rows',
-    listRowWidth: 67, listTitleLines: '2', listTitleSize: 'md', listMetaPosition: 'inline',
+    sidebarWidth: 380, sidebarFullscreen: false, catalogLayout: 'list',
+    listRowWidth: 67, listTitleLines: 'full', listTitleSize: 'md', listMetaPosition: 'inline',
     listFields: { ...defaultListFields }, librarySort: 'created',
     rate: 1.2, pitch: 1.0, voiceSelection: 'auto', autoplayPlaylist: false,
     autoplayOnLoad: false, focusMode: false, activeItemId: null
@@ -932,6 +969,8 @@
       prefs = {
         ...defaultPrefs,
         ...p,
+        catalogLayout: 'list',
+        listTitleLines: 'full',
         listRowWidth: Math.min(100, Math.max(45, Number(p.listRowWidth) || 67)),
         listFields: { ...defaultListFields, ...(p.listFields || {}) }
       };
@@ -1075,7 +1114,6 @@
     document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('btn-primary', b.dataset.themeBtn === prefs.theme));
     document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === prefs.fontFamily));
     document.querySelectorAll('[data-width]').forEach(b => b.classList.toggle('active', b.dataset.width === prefs.readingWidth));
-    document.querySelectorAll('#nfStickyLayoutSwitch [data-nflayout]').forEach(b => b.classList.toggle('active', b.dataset.nflayout === (prefs.catalogLayout || 'rows')));
     const isFs = !!prefs.sidebarFullscreen;
     els.sidebar.classList.toggle('fullscreen', isFs);
     els.sidebar.classList.remove('hidden-desktop');
@@ -1584,7 +1622,7 @@
         const remMins = estMinsForItem(item);
         const dateStr = new Date(item.createdAt || item.updatedAt).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         const lf = prefs.listFields || defaultListFields;
-        const tLines = prefs.listTitleLines || '2';
+        const tLines = 'full';
         const tSize = prefs.listTitleSize || 'md';
         const metaPos = prefs.listMetaPosition || 'inline';
 
@@ -1784,9 +1822,7 @@
             </div>
             <div class="nf-list-toolbar-group">
               <div class="segmented" id="nfListLinesSeg">
-                <button type="button" class="seg-btn ${(prefs.listTitleLines || '2') === '1' ? 'active' : ''}" data-lines="1">1 lín.</button>
-                <button type="button" class="seg-btn ${(prefs.listTitleLines || '2') === '2' ? 'active' : ''}" data-lines="2">2 lín.</button>
-                <button type="button" class="seg-btn ${(prefs.listTitleLines || '2') === 'full' ? 'active' : ''}" data-lines="full">Completo</button>
+                <button type="button" class="seg-btn active" data-lines="full">Completo</button>
               </div>
               <div class="segmented" id="nfListSizeSeg">
                 <button type="button" class="seg-btn ${(prefs.listTitleSize || 'md') === 'sm' ? 'active' : ''}" data-tsize="sm" title="Título pequeño">A-</button>
@@ -2766,6 +2802,233 @@
     throw new Error('No se pudo acceder. Usa la pestaña HTML.');
   }
 
+  function trimUrlToken(token) {
+    let clean = (token || '').trim().replace(/^[<"'(\[]+/, '');
+    let changed = true;
+    while (changed && clean.length > 0) {
+      changed = false;
+      if (/[.,;:!?'"}>]$/.test(clean)) { clean = clean.slice(0, -1); changed = true; }
+      else if (clean.endsWith(')')) {
+        if ((clean.match(/\)/g) || []).length > (clean.match(/\(/g) || []).length) { clean = clean.slice(0, -1); changed = true; }
+      } else if (clean.endsWith(']')) {
+        if ((clean.match(/\]/g) || []).length > (clean.match(/\[/g) || []).length) { clean = clean.slice(0, -1); changed = true; }
+      }
+    }
+    return clean;
+  }
+
+  function extractUrlsFromText(rawText) {
+    const validUrls = [];
+    const invalidUrls = [];
+    const seenValid = new Set();
+    const seenInvalid = new Set();
+    const text = rawText || '';
+    if (!text.trim()) return { validUrls, invalidUrls };
+
+    const tokenRegex = /(?:[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]*|(?<![@/\w.-])www\.[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?:[/?#][^\s<>"'`]*)?|(?<![@/\w.-])(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,12}(?::\d{2,5})?(?:[/?#][^\s<>"'`]+))/gi;
+    const candidates = [...(text.match(tokenRegex) || [])];
+    if (!candidates.length) {
+      const trimmed = text.trim();
+      if (!/\s/.test(trimmed) && /^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(trimmed)) candidates.push(trimmed);
+    }
+
+    for (const rawMatch of candidates) {
+      const cleaned = trimUrlToken(rawMatch);
+      if (!cleaned) continue;
+      const addInvalid = (reason) => {
+        const key = cleaned.toLowerCase();
+        if (!seenInvalid.has(key)) { seenInvalid.add(key); invalidUrls.push({ raw: cleaned, reason }); }
+      };
+      const sm = cleaned.match(/^([a-z][a-z0-9+.-]*):\/\//i);
+      if (sm) {
+        const sc = sm[1].toLowerCase();
+        if (sc === 'htp' || sc === 'htps' || sc === 'ttp') { addInvalid('Protocolo mal escrito (usa http:// o https://)'); continue; }
+        if (sc !== 'http' && sc !== 'https') { addInvalid(`Protocolo "${sc}://" no compatible (solo http/https)`); continue; }
+        if (cleaned.length <= sm[0].length) { addInvalid('URL incompleta sin dominio'); continue; }
+      }
+      const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : 'https://' + cleaned;
+      let parsed;
+      try { parsed = new URL(withScheme); } catch { addInvalid('Formato de URL inválido'); continue; }
+      const host = parsed.hostname;
+      if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) {
+        addInvalid('Dominio inválido o incompleto'); continue;
+      }
+      const tld = host.split('.').pop() || '';
+      if (!/^(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(tld)) { addInvalid('Extensión de dominio inválida'); continue; }
+      if (!seenValid.has(parsed.href)) { seenValid.add(parsed.href); validUrls.push(parsed.href); }
+    }
+    return { validUrls, invalidUrls };
+  }
+
+  let isExtractingUrls = false;
+  let showMultiUrlDrawer = true;
+  let urlBatchReport = [];
+
+  function updateMultiUrlPreview() {
+    const val = $('multiUrlInput').value || '';
+    const parsed = extractUrlsFromText(val);
+    const btn = $('btnExtractMultiUrls');
+    const clearBtn = $('btnClearMultiUrls');
+    btn.disabled = isExtractingUrls || !val.trim();
+    btn.textContent = isExtractingUrls
+      ? 'Extrayendo...'
+      : parsed.validUrls.length > 0
+        ? `🌐 Extraer (${parsed.validUrls.length})`
+        : '🌐 Extraer URLs';
+    clearBtn.style.display = (val.trim() || urlBatchReport.length) ? 'inline-flex' : 'none';
+    if (!val.trim()) {
+      $('multiUrlCounts').innerHTML = 'Pega texto libre con enlaces mezclados; las URLs inválidas o fallidas se registran sin detener las demás.';
+    } else {
+      let html = `<strong style="color:var(--accent);">${parsed.validUrls.length} URL${parsed.validUrls.length === 1 ? '' : 's'} válida${parsed.validUrls.length === 1 ? '' : 's'}</strong>`;
+      if (parsed.invalidUrls.length > 0) {
+        html += ` · <strong style="color:var(--warning);">${parsed.invalidUrls.length} no válida${parsed.invalidUrls.length === 1 ? '' : 's'}</strong>`;
+      }
+      $('multiUrlCounts').innerHTML = html;
+    }
+  }
+
+  function renderMultiUrlReport() {
+    const box = $('multiUrlReport');
+    if (!urlBatchReport.length) {
+      box.classList.remove('visible');
+      box.innerHTML = '';
+      updateMultiUrlPreview();
+      return;
+    }
+    box.classList.add('visible');
+    box.innerHTML = `
+      <div class="multi-url-report-head">
+        <span>Resultado de extracción (${urlBatchReport.length})</span>
+        ${!isExtractingUrls ? '<button type="button" class="lib-btn" id="btnHideUrlReport">Ocultar</button>' : ''}
+      </div>
+    `;
+    if ($('btnHideUrlReport')) {
+      $('btnHideUrlReport').onclick = () => { urlBatchReport = []; renderMultiUrlReport(); };
+    }
+    urlBatchReport.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'multi-url-row';
+      const color = entry.status === 'success' ? 'var(--success)' : entry.status === 'invalid' ? 'var(--warning)' : 'var(--danger)';
+      const tag = entry.status === 'success' ? 'OK' : entry.status === 'invalid' ? 'Inválida' : 'Error';
+      const label = entry.title ? `${entry.title} (${entry.url})` : entry.url;
+      row.innerHTML = `
+        <div class="multi-url-row-main">
+          <span style="font-weight:700;color:${color};flex-shrink:0;">${tag}</span>
+          <span class="multi-url-row-text" title="${escapeHtml(entry.url)}">${escapeHtml(label)}</span>
+          <span style="color:var(--text-muted);flex-shrink:0;">— ${escapeHtml(entry.detail)}</span>
+        </div>
+      `;
+      if (entry.itemId) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'lib-btn';
+        openBtn.style.color = 'var(--accent)';
+        openBtn.textContent = 'Abrir';
+        openBtn.onclick = () => {
+          const found = library.find(x => x.id === entry.itemId);
+          if (found) openInReader(found, false);
+        };
+        row.appendChild(openBtn);
+      }
+      box.appendChild(row);
+    });
+    updateMultiUrlPreview();
+  }
+
+  async function processUrlList(rawText, source) {
+    if (!rawText.trim() || isExtractingUrls) return;
+    const { validUrls, invalidUrls } = extractUrlsFromText(rawText);
+    const initial = invalidUrls.map(inv => ({ url: inv.raw, status: 'invalid', detail: inv.reason }));
+
+    if (!validUrls.length) {
+      urlBatchReport = initial;
+      showMultiUrlDrawer = true;
+      $('multiUrlBar').classList.add('visible');
+      renderMultiUrlReport();
+      setStatus(invalidUrls.length ? `${invalidUrls.length} URL(s) no válidas y ninguna válida.` : 'No se encontró ninguna URL válida.');
+      return;
+    }
+
+    isExtractingUrls = true;
+    $('btnExtractUrl').disabled = true;
+    urlBatchReport = [...initial];
+    if (source === 'multi' || validUrls.length > 1 || invalidUrls.length > 0) {
+      showMultiUrlDrawer = true;
+      $('multiUrlBar').classList.add('visible');
+    }
+    renderMultiUrlReport();
+
+    const succeeded = [];
+    const baseNow = Date.now();
+    let failedCount = 0;
+
+    try {
+      for (let idx = 0; idx < validUrls.length; idx++) {
+        const targetUrl = validUrls[idx];
+        const prefix = validUrls.length > 1 ? `(${idx + 1}/${validUrls.length}) ` : '';
+        $('multiUrlProgress').textContent = `${prefix}Extrayendo ${targetUrl}...`;
+        setStatus(`${prefix}Extrayendo enlace...`);
+        try {
+          const doc = await scrapeUrl(targetUrl);
+          const blocks = buildBlocks(doc.text, []);
+          const itemCreatedAt = baseNow + idx;
+          const item = {
+            id: `doc_${itemCreatedAt}_${Math.random().toString(36).slice(2, 6)}`,
+            titulo: (doc.title || '').trim() || 'Lectura sin título',
+            texto: doc.text,
+            sourceType: 'url',
+            sourceUrl: doc.sourceUrl || targetUrl,
+            reglasPronunciacion: [],
+            createdAt: itemCreatedAt,
+            updatedAt: itemCreatedAt,
+            indiceBloque: 0,
+            totalParrafos: blocks.length,
+            porcentaje: 0
+          };
+          library.unshift(item);
+          persistLibrary();
+          renderLibrary();
+          succeeded.push(item);
+          urlBatchReport.push({ url: targetUrl, status: 'success', title: item.titulo, detail: 'Web', itemId: item.id });
+          renderMultiUrlReport();
+        } catch (err) {
+          failedCount++;
+          const msg = (err && err.message) ? err.message : 'Error al extraer URL.';
+          urlBatchReport.push({ url: targetUrl, status: 'error', detail: msg });
+          renderMultiUrlReport();
+        }
+      }
+
+      if (succeeded.length) {
+        const latest = succeeded[succeeded.length - 1];
+        activeId = latest.id;
+        isEditing = false;
+        renderAll();
+        if (prefs.autoplayOnLoad && !isPlaying) {
+          const blocks = buildBlocks(latest.texto, []);
+          if (blocks.length) speakState({ id: latest.id, titulo: latest.titulo, texto: latest.texto, blocks, blockIndex: 0, rules: [] }, 0);
+        }
+      }
+
+      const hasProblems = failedCount > 0 || invalidUrls.length > 0;
+      if (!hasProblems) {
+        if (source === 'single') els.urlInput.value = '';
+        else $('multiUrlInput').value = '';
+        const textTab = document.querySelector('#sourceTabs [data-mode="text"]');
+        if (textTab) textTab.click();
+        setStatus(succeeded.length === 1 ? 'Artículo extraído y guardado.' : `${succeeded.length} enlaces extraídos y guardados.`);
+      } else {
+        setStatus(`${succeeded.length} extraída(s) · ${failedCount} error · ${invalidUrls.length} inválida(s).`);
+      }
+    } finally {
+      isExtractingUrls = false;
+      $('btnExtractUrl').disabled = false;
+      $('multiUrlProgress').textContent = '';
+      updateMultiUrlPreview();
+      renderMultiUrlReport();
+    }
+  }
+
   // Events
   function closeMobileDrawer() { els.sidebar.classList.remove('mobile-open'); els.drawerBackdrop.classList.remove('visible'); }
   function toggleSidebarFullscreen() {
@@ -2790,18 +3053,32 @@
     els.btnTriggerFile.style.display = mode === 'file' ? 'inline-flex' : 'none';
     els.statusBanner.style.display = (mode === 'text' || mode === 'html') ? 'inline' : 'none';
     els.rawHtmlBar.classList.toggle('visible', mode === 'html');
+    $('multiUrlBar').classList.toggle('visible', mode === 'url' && showMultiUrlDrawer);
+    $('btnToggleMultiUrl').classList.toggle('btn-primary', showMultiUrlDrawer);
+    if (mode === 'url') updateMultiUrlPreview();
     if (mode === 'file') els.fileInput.click();
+  };
+
+  $('btnToggleMultiUrl').onclick = () => {
+    showMultiUrlDrawer = !showMultiUrlDrawer;
+    $('multiUrlBar').classList.toggle('visible', showMultiUrlDrawer);
+    $('btnToggleMultiUrl').classList.toggle('btn-primary', showMultiUrlDrawer);
+    updateMultiUrlPreview();
+  };
+  $('multiUrlInput').oninput = updateMultiUrlPreview;
+  $('btnExtractMultiUrls').onclick = () => processUrlList($('multiUrlInput').value, 'multi');
+  $('btnClearMultiUrls').onclick = () => {
+    if (isExtractingUrls) return;
+    $('multiUrlInput').value = '';
+    urlBatchReport = [];
+    renderMultiUrlReport();
   };
 
   els.btnTriggerFile.onclick = () => els.fileInput.click();
   els.fileInput.onchange = (e) => handleFiles(e.target.files);
   els.urlForm.onsubmit = async (e) => {
     e.preventDefault();
-    if (!els.urlInput.value.trim()) return;
-    try {
-      const doc = await scrapeUrl(els.urlInput.value.trim());
-      addDoc(doc); els.urlInput.value = ''; setStatus('Artículo extraído.');
-    } catch (err) { setStatus(err.message); }
+    await processUrlList(els.urlInput.value, 'single');
   };
   $('btnProcessHtml').onclick = () => {
     try {
@@ -2813,14 +3090,6 @@
   $('btnNewDoc').onclick = createBlankDoc;
   els.tabLibraryBtn.onclick = () => { els.tabLibraryBtn.classList.add('active'); els.tabSettingsBtn.classList.remove('active'); els.panelLibrary.style.display = 'block'; els.panelSettings.style.display = 'none'; };
   els.tabSettingsBtn.onclick = () => { els.tabSettingsBtn.classList.add('active'); els.tabLibraryBtn.classList.remove('active'); els.panelSettings.style.display = 'flex'; els.panelLibrary.style.display = 'none'; };
-  $('nfStickyLayoutSwitch').onclick = (e) => {
-    const b = e.target.closest('[data-nflayout]');
-    if (!b) return;
-    prefs.catalogLayout = b.dataset.nflayout;
-    els.tabLibraryBtn.click();
-    applyThemeAndTypography();
-    renderLibrary();
-  };
   els.libSearchInput.oninput = renderLibrary;
   els.libSortSelect.onchange = () => {
     prefs.librarySort = els.libSortSelect.value;
