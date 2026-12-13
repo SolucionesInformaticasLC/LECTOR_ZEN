@@ -509,7 +509,7 @@
     .reader-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 16px; }
     .reader-paper {
       max-width: var(--width-reader); margin: 0 auto; background: var(--bg-paper);
-      border: 1px solid var(--border-subtle); border-radius: 14px;
+      border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden;
     }
     .empty-state { padding: 48px 24px; text-align: center; }
     .empty-state h1 { font-size: 20px; margin: 0 0 8px 0; }
@@ -519,13 +519,13 @@
       color: var(--text-main); font-family: var(--font-reader); font-size: var(--size-reader); line-height: 1.78;
       resize: none; outline: none;
     }
-    .article-view { padding: 28px 34px; }
+    .article-view { padding: 28px 34px; min-width: 0; }
     .article-head { border-bottom: 1px solid var(--border-subtle); padding-bottom: 14px; margin-bottom: 18px; }
     .article-head h1 { margin: 4px 0 6px; font-family: var(--font-reader); font-size: 24px; line-height: 1.3; text-wrap: balance; }
     .article-head-meta { font-size: 12px; color: var(--text-muted); }
     .blocks-wrap { font-family: var(--font-reader); font-size: var(--size-reader); line-height: 1.78; overflow-wrap: anywhere; word-break: normal; }
     .sentence-block {
-      display: flex; align-items: baseline; gap: 12px;
+      display: flex; align-items: flex-start; gap: 10px; min-width: 0;
       padding: 8px 12px; margin-bottom: 8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer;
     }
     .sentence-block:hover { background: var(--accent-soft); }
@@ -534,12 +534,15 @@
     .sentence-block.heading { font-size: 1.2em; font-weight: 700; color: var(--accent); margin-top: 14px; }
     .sentence-block.quote { font-style: italic; color: var(--text-secondary); }
     .block-num {
-      flex-shrink: 0; min-width: 2.5ch; text-align: right;
-      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600;
-      font-variant-numeric: tabular-nums; user-select: none; color: var(--text-muted); opacity: 0.72;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; min-width: 28px; padding: 2px 6px; margin-top: 3px;
+      border-radius: 6px; border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700;
+      line-height: 1.25; font-variant-numeric: tabular-nums; user-select: none; opacity: 1;
     }
-    .sentence-block:hover .block-num { opacity: 1; }
-    .sentence-block.active .block-num { color: var(--accent); opacity: 1; }
+    .sentence-block:hover .block-num { border-color: var(--border-strong); color: var(--text-main); }
+    .sentence-block.active .block-num { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
     .block-content { min-width: 0; flex: 1; }
     .word-active { background: var(--word-mark-bg); color: var(--word-mark-text); font-weight: 700; border-radius: 3px; padding: 0 2px; }
     .word-custom { border-bottom: 1.5px solid var(--accent); }
@@ -595,12 +598,13 @@
       .doc-toolbar { padding: 8px 10px; }
       .doc-toolbar-actions { width: 100%; justify-content: space-between; }
       .doc-toolbar-actions #searchInTextInput { flex: 1; min-width: 0; width: auto !important; }
-      .reader-scroll { padding: 10px 8px; }
-      .reader-paper { border-radius: 11px; }
-      .article-view { padding: 15px 13px; }
+      .reader-scroll { padding: 8px 6px; }
+      .reader-paper { border-radius: 11px; overflow: hidden; }
+      .article-view { padding: 14px 10px; }
       .article-head h1 { font-size: 20px; }
       .blocks-wrap { line-height: 1.72; }
-      .sentence-block { padding: 7px 9px; gap: 8px; }
+      .sentence-block { padding: 8px 8px; gap: 8px; }
+      .block-num { min-width: 26px; padding: 2px 5px; font-size: 11px; margin-top: 2px; }
       .editor-area { padding: 14px; min-height: 46dvh; }
       .nf-wrap { padding: 14px 12px 24px; }
       .nf-card.in-row { width: 248px; }
