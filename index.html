@@ -686,7 +686,6 @@
 
     <div style="display:flex;align-items:center;gap:8px;">
       <button type="button" class="btn" id="btnNewDoc">+ Nuevo</button>
-      <button type="button" class="btn" id="btnToggleCatalog">Catálogo</button>
     </div>
   </header>
 
@@ -1121,8 +1120,6 @@
     $('libCompactControls').style.display = isFs ? 'none' : 'flex';
     $('btnCloseDrawer').style.display = isFs ? 'none' : '';
     $('btnExpandSidebar').textContent = isFs ? '◧ Vista lateral' : '⛶ Expandir';
-    $('btnToggleCatalog').textContent = isFs ? 'Vista lateral' : 'Catálogo';
-    $('btnToggleCatalog').className = isFs ? 'btn btn-primary' : 'btn';
     persistPrefs();
   }
 
@@ -3041,7 +3038,6 @@
   $('btnCloseDrawer').onclick = closeMobileDrawer;
   els.drawerBackdrop.onclick = closeMobileDrawer;
   $('btnExpandSidebar').onclick = toggleSidebarFullscreen;
-  $('btnToggleCatalog').onclick = toggleSidebarFullscreen;
 
   $('sourceTabs').onclick = (e) => {
     const btn = e.target.closest('[data-mode]');
