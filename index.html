@@ -557,6 +557,9 @@
     .sentence-block:hover { background: var(--accent-soft); }
     .sentence-block.active { background: var(--bg-block-active); border-color: var(--accent); }
     .sentence-block.search-hit { border-color: var(--warning); }
+    .sentence-block.title { font-size: 1.32em; font-weight: 700; line-height: 1.32; color: var(--text-main); text-wrap: balance; }
+    .sentence-block.title .block-num { margin-top: 6px; }
+    .sentence-title-sep { border-bottom: 1px solid var(--border-subtle); margin: 4px 0 12px; }
     .sentence-block.heading { font-size: 1.2em; font-weight: 700; color: var(--accent); margin-top: 14px; }
     .sentence-block.quote { font-style: italic; color: var(--text-secondary); }
     .block-num {
@@ -1181,7 +1184,7 @@
     });
     return { textoVoz: voiceParts.join('').replace(/\s+/g, ' ').trim(), tokens };
   }
-  function buildBlocks(rawText, rules) {
+  function buildBlocks(rawText, rules, title) {
     const trimmed = (rawText || '').trim();
     if (!trimmed) return [];
     const lines = trimmed.split(/\n+/).map(l => l.trim()).filter(Boolean);
@@ -1208,6 +1211,8 @@
       }
     });
     flushPending();
+    const cleanTitle = cleanRawText(title || '');
+    if (cleanTitle && segs.length) segs.unshift({ text: cleanTitle, type: 'title' });
     const blocks = [];
     let gWord = 0;
     segs.forEach(seg => {
@@ -1374,7 +1379,7 @@
       }
       return;
     }
-    const blocks = buildBlocks(item.texto, item.reglasPronunciacion);
+    const blocks = buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título');
     if (!blocks.length) return;
     activeId = item.id; isEditing = false; userManualScroll = false;
     const startAt = Math.min(Math.max(0, item.indiceBloque || 0), blocks.length - 1);
@@ -2148,18 +2153,18 @@
       ta.oninput = () => {
         item.texto = ta.value;
         item.updatedAt = Date.now();
-        const blks = buildBlocks(item.texto, item.reglasPronunciacion);
+        const blks = buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título');
         item.totalParrafos = blks.length;
         persistLibrary();
         renderLibrary();
         updatePlayerUI(blks);
       };
       els.readerPaper.appendChild(ta);
-      updatePlayerUI(buildBlocks(item.texto, item.reglasPronunciacion));
+      updatePlayerUI(buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título'));
       return;
     }
 
-    const blocks = buildBlocks(item.texto, item.reglasPronunciacion);
+    const blocks = buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título');
     const activeIdx = Math.min(item.indiceBloque || 0, Math.max(0, blocks.length - 1));
     els.langDetectedLabel.textContent = detectLang(item.texto).toUpperCase();
 
@@ -2168,7 +2173,7 @@
     wrap.innerHTML = `
       <div class="article-head">
         ${item.sourceUrl ? `<div style="font-size:12px;color:var(--accent);word-break:break-all;">${item.sourceUrl}</div>` : ''}
-        <h1>${(item.titulo || 'Documento sin título').replace(/</g, '&lt;')}</h1>
+        ${blocks[0]?.type !== 'title' ? `<h1>${(item.titulo || 'Documento sin título').replace(/</g, '&lt;')}</h1>` : ''}
         <div class="article-head-meta tabular-nums">${item.sourceType.toUpperCase()} · ${blocks.length} oraciones · Toca cualquier oración para escuchar</div>
       </div>
     `;
@@ -2206,6 +2211,11 @@
       div.appendChild(contentDiv);
       div.onclick = () => jumpToBlock(idx);
       body.appendChild(div);
+      if (b.type === 'title' && blocks.length > 1) {
+        const sep = document.createElement('div');
+        sep.className = 'sentence-title-sep';
+        body.appendChild(sep);
+      }
     });
     wrap.appendChild(body);
     els.readerPaper.innerHTML = '';
@@ -2440,7 +2450,7 @@
         const pos = playable.findIndex(x => x.id === stateObj.id);
         for (let i = pos - 1; i >= 0; i--) {
           const cand = playable[i];
-          const nBlocks = buildBlocks(cand.texto, cand.reglasPronunciacion);
+          const nBlocks = buildBlocks(cand.texto, cand.reglasPronunciacion, cand.titulo || 'Documento sin título');
           if (nBlocks.length) {
             const startAt = (cand.porcentaje < 100 && (cand.indiceBloque || 0) < nBlocks.length) ? (cand.indiceBloque || 0) : 0;
             nextPlay = { item: cand, blocks: nBlocks, startAt };
@@ -2589,18 +2599,19 @@
   function jumpToBlock(idx) {
     const item = getActiveItem();
     if (!item) return;
-    const blocks = buildBlocks(item.texto, item.reglasPronunciacion);
+    const blocks = buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título');
     if (!blocks.length) return;
     isEditing = false; userManualScroll = false;
     speakState({ id: item.id, titulo: item.titulo, texto: item.texto, blocks, blockIndex: idx, rules: item.reglasPronunciacion || [] }, idx);
   }
 
   function addDoc({ title, text, sourceType, sourceUrl }) {
-    const blocks = buildBlocks(text, []);
+    const docTitle = (title || '').trim() || 'Lectura sin título';
+    const blocks = buildBlocks(text, [], docTitle);
     const now = Date.now();
     const item = {
       id: `doc_${now}_${Math.random().toString(36).slice(2, 6)}`,
-      titulo: (title || '').trim() || 'Lectura sin título',
+      titulo: docTitle,
       texto: text, sourceType, sourceUrl,
       reglasPronunciacion: [], createdAt: now, updatedAt: now,
       indiceBloque: 0, totalParrafos: blocks.length, porcentaje: 0
@@ -2955,11 +2966,12 @@
         setStatus(`${prefix}Extrayendo enlace...`);
         try {
           const doc = await scrapeUrl(targetUrl);
-          const blocks = buildBlocks(doc.text, []);
+          const itemTitle = (doc.title || '').trim() || 'Lectura sin título';
+          const blocks = buildBlocks(doc.text, [], itemTitle);
           const itemCreatedAt = baseNow + idx;
           const item = {
             id: `doc_${itemCreatedAt}_${Math.random().toString(36).slice(2, 6)}`,
-            titulo: (doc.title || '').trim() || 'Lectura sin título',
+            titulo: itemTitle,
             texto: doc.text,
             sourceType: 'url',
             sourceUrl: doc.sourceUrl || targetUrl,
@@ -2990,7 +3002,7 @@
         isEditing = false;
         renderAll();
         if (prefs.autoplayOnLoad && !isPlaying) {
-          const blocks = buildBlocks(latest.texto, []);
+          const blocks = buildBlocks(latest.texto, [], latest.titulo || 'Documento sin título');
           if (blocks.length) speakState({ id: latest.id, titulo: latest.titulo, texto: latest.texto, blocks, blockIndex: 0, rules: [] }, 0);
         }
       }
@@ -3108,7 +3120,7 @@
 
   els.voiceSelect.onchange = () => { prefs.voiceSelection = els.voiceSelect.value; persistPrefs(); };
   $('btnRefreshVoices').onclick = loadVoices;
-  els.rateRange.oninput = () => { prefs.rate = parseFloat(els.rateRange.value); applyThemeAndTypography(); updatePlayerUI(buildBlocks(getActiveItem()?.texto || '', getActiveItem()?.reglasPronunciacion || [])); };
+  els.rateRange.oninput = () => { prefs.rate = parseFloat(els.rateRange.value); applyThemeAndTypography(); const it = getActiveItem(); updatePlayerUI(buildBlocks(it?.texto || '', it?.reglasPronunciacion || [], it?.titulo || 'Documento sin título')); };
   els.pitchRange.oninput = () => { prefs.pitch = parseFloat(els.pitchRange.value); applyThemeAndTypography(); };
   els.chkAutoplayPlaylist.onchange = () => { prefs.autoplayPlaylist = els.chkAutoplayPlaylist.checked; applyThemeAndTypography(); };
   els.chkAutoplayOnLoad.onchange = () => { prefs.autoplayOnLoad = els.chkAutoplayOnLoad.checked; applyThemeAndTypography(); };
@@ -3134,7 +3146,7 @@
   els.themeSelect.onchange = () => { prefs.theme = els.themeSelect.value; applyThemeAndTypography(); };
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.themeBtn; applyThemeAndTypography(); });
   if ($('quickThemeSelect')) $('quickThemeSelect').onchange = () => { prefs.theme = $('quickThemeSelect').value; applyThemeAndTypography(); };
-  if ($('quickRateRange')) $('quickRateRange').oninput = () => { prefs.rate = parseFloat($('quickRateRange').value); applyThemeAndTypography(); updatePlayerUI(buildBlocks(getActiveItem()?.texto || '', getActiveItem()?.reglasPronunciacion || [])); };
+  if ($('quickRateRange')) $('quickRateRange').oninput = () => { prefs.rate = parseFloat($('quickRateRange').value); applyThemeAndTypography(); const it = getActiveItem(); updatePlayerUI(buildBlocks(it?.texto || '', it?.reglasPronunciacion || [], it?.titulo || 'Documento sin título')); };
   if ($('btnQuickSettings')) $('btnQuickSettings').onclick = () => { $('quickSettingsPop').classList.toggle('open'); };
   if ($('btnCloseQuickSettings')) $('btnCloseQuickSettings').onclick = () => { $('quickSettingsPop').classList.remove('open'); };
   if ($('quickFontDec')) $('quickFontDec').onclick = () => { prefs.fontSize = Math.max(14, prefs.fontSize - 2); applyThemeAndTypography(); };
@@ -3154,12 +3166,22 @@
     persistLibrary(); renderAll();
   };
 
-  els.docTitleInput.oninput = () => { const it = getActiveItem(); if (it) { it.titulo = els.docTitleInput.value; it.updatedAt = Date.now(); persistLibrary(); renderLibrary(); } };
+  els.docTitleInput.oninput = () => {
+    const it = getActiveItem();
+    if (it) {
+      it.titulo = els.docTitleInput.value;
+      it.updatedAt = Date.now();
+      it.totalParrafos = buildBlocks(it.texto, it.reglasPronunciacion, it.titulo || 'Documento sin título').length;
+      persistLibrary();
+      renderLibrary();
+      renderReader();
+    }
+  };
   els.btnToggleEdit.onclick = () => { isEditing = !isEditing; renderReader(); };
   $('btnSearchInText').onclick = () => {
     const q = els.searchInTextInput.value.trim().toLowerCase(), it = getActiveItem();
     if (!q || !it) return;
-    const blocks = buildBlocks(it.texto, it.reglasPronunciacion);
+    const blocks = buildBlocks(it.texto, it.reglasPronunciacion, it.titulo || 'Documento sin título');
     searchMatches = blocks.map((b, i) => b.textoOriginal.toLowerCase().includes(q) ? i : -1).filter(i => i !== -1);
     if (!searchMatches.length) { setStatus(`Sin resultados para "${q}".`); return; }
     searchMatchPos = (searchMatchPos + 1) % searchMatches.length;
@@ -3172,7 +3194,7 @@
   els.btnPlayPause.onclick = () => {
     const item = getActiveItem();
     if (!item || !item.texto.trim()) return;
-    const blocks = buildBlocks(item.texto, item.reglasPronunciacion);
+    const blocks = buildBlocks(item.texto, item.reglasPronunciacion, item.titulo || 'Documento sin título');
     if (!blocks.length) return;
     const startAt = Math.min(Math.max(0, item.indiceBloque || 0), blocks.length - 1);
     const same = isPlaying && bgState && bgState.id === item.id;
@@ -3188,13 +3210,13 @@
   $('btnPrevBlock').onclick = () => { const it = getActiveItem(); if (it) jumpToBlock(Math.max(0, (it.indiceBloque || 0) - 1)); };
   $('btnNextBlock').onclick = () => {
     const it = getActiveItem(); if (!it) return;
-    const blks = buildBlocks(it.texto, it.reglasPronunciacion);
+    const blks = buildBlocks(it.texto, it.reglasPronunciacion, it.titulo || 'Documento sin título');
     jumpToBlock(Math.min(blks.length - 1, (it.indiceBloque || 0) + 1));
   };
   els.btnStop.onclick = stopSpeech;
   els.scrubberTrack.onclick = (e) => {
     const it = getActiveItem(); if (!it) return;
-    const blks = buildBlocks(it.texto, it.reglasPronunciacion); if (!blks.length) return;
+    const blks = buildBlocks(it.texto, it.reglasPronunciacion, it.titulo || 'Documento sin título'); if (!blks.length) return;
     const rect = els.scrubberTrack.getBoundingClientRect();
     jumpToBlock(Math.min(blks.length - 1, Math.floor(Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)) * blks.length)));
   };
