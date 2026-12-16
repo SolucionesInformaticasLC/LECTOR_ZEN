@@ -1261,7 +1261,7 @@
       const reg = new RegExp(`${/^[A-Za-zÀ-ÿ0-9_]/.test(r.buscar) ? '\\b' : ''}${esc}${/[A-Za-zÀ-ÿ0-9_]$/.test(r.buscar) ? '\\b' : ''}`, 'gi');
       out = out.replace(reg, r.reemplazo);
     });
-    return out.replace(/\b(?:https?:\/\/|www\.)\S+/gi, ' ').replace(/[*_#/\u2212()[\]<>]+/g, ' ').replace(/\s+([,;:!?])/g, '$1').replace(/\.+$/g, '').replace(/\s+\.(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
+    return out.replace(/\b(?:https?:\/\/|www\.)\S+/gi, ' ').replace(/[*_#/\-\u2212()[\]<>]+/g, ' ').replace(/\s+([,;:!?])/g, '$1').replace(/\.+$/g, '').replace(/\s+\.(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
   }
   function detectLang(text) {
     const s = ` ${(text || '').slice(0, 4000).toLowerCase()} `.replace(/[.,;:¡!¿?()"'«»\-—0-9]/g, ' ').replace(/\s+/g, ' ');
