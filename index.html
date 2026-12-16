@@ -702,7 +702,6 @@
 
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <button type="button" class="btn tabular-nums" id="btnUnifiedSettings" title="Ajustes de lectura, voz y apariencia" aria-label="Ajustes" aria-expanded="false">⚙ <span class="desktop-only">Ajustes</span> <span id="headerRateTag" style="font-size:11px;opacity:0.8;">1.2x</span></button>
-      <button type="button" class="btn" id="btnNewDoc">+ Nuevo</button>
     </div>
   </header>
 
@@ -3220,7 +3219,6 @@
     } catch (err) { setStatus(err.message); }
   };
 
-  $('btnNewDoc').onclick = createBlankDoc;
   if (els.btnUnifiedSettings) {
     els.btnUnifiedSettings.onclick = () => {
       const isOpen = els.settingsModalBackdrop.classList.contains('open');
