@@ -288,27 +288,15 @@
       width: 100% !important; flex: 1; border-right: none; background: var(--bg-app);
       display: flex !important; position: relative; transform: none !important;
     }
-    .sidebar.fullscreen .sidebar-resizer { display: none !important; }
+    .sidebar.resizing { transition: none !important; }
     .sidebar-resizer {
-      position: absolute; top: 0; right: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 20;
-      display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 0; right: 0; bottom: 0; width: 14px; cursor: col-resize; z-index: 20;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
     }
     .sidebar-resizer::after {
-      content: ''; width: 2px; height: 40px; border-radius: 999px; background: transparent; transition: background 0.15s;
+      content: ''; width: 4px; height: 48px; border-radius: 999px; background: var(--border-strong); opacity: 0.6; transition: background 0.15s, opacity 0.15s;
     }
-    .sidebar-resizer:hover::after, .sidebar-resizer.active::after { background: var(--accent); }
-    .sidebar-tabs { padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-    .sidebar-tabs .segmented { flex: 1; max-width: 260px; display: flex; }
-    .sidebar-tabs .seg-btn { flex: 1; }
-    .nf-sticky-layout { display: none; justify-content: center; }
-    .sidebar.fullscreen .sidebar-tabs { flex-wrap: wrap; }
-    .sidebar.fullscreen .nf-sticky-layout { display: flex; order: 3; width: 100%; }
-    @media (min-width: 768px) {
-      .sidebar.fullscreen .sidebar-tabs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-      .sidebar.fullscreen .sidebar-tabs > .segmented { justify-self: start; width: 260px; }
-      .sidebar.fullscreen .nf-sticky-layout { order: 0; width: auto; justify-self: center; }
-      .sidebar.fullscreen .sidebar-tabs-right { justify-self: end; }
-    }
+    .sidebar-resizer:hover::after, .sidebar-resizer.active::after { background: var(--accent); opacity: 1; }
     .sidebar-body { flex: 1; min-height: 0; overflow-y: auto; }
     .lib-controls { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
     .lib-hint { margin: 0; font-size: 11px; color: var(--text-muted); line-height: 1.35; }
@@ -520,13 +508,27 @@
       padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; position: relative;
     }
     .doc-toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .quick-settings-pop {
-      display: none; position: absolute; right: 12px; top: calc(100% + 6px); z-index: 45;
-      width: min(92vw, 330px); padding: 14px; border-radius: 12px;
-      border: 1px solid var(--border-strong); background: var(--bg-surface);
-      box-shadow: 0 14px 36px rgba(0,0,0,0.35); flex-direction: column; gap: 12px; font-size: 12px;
+    .settings-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(1px);
+      align-items: center; justify-content: center; padding: 12px;
     }
-    .quick-settings-pop.open { display: flex; }
+    .settings-modal-backdrop.open { display: flex; }
+    .settings-modal {
+      width: min(100%, 440px); max-height: 86dvh; border-radius: 16px;
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .settings-modal-head {
+      flex: 0 0 auto; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px;
+    }
+    .settings-modal-tabs {
+      flex: 0 0 auto; padding: 10px 16px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .settings-modal-tabs .segmented { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+    .settings-modal-body { flex: 1; min-height: 0; overflow-y: auto; }
     .bg-banner {
       display: none; padding: 6px 14px; background: var(--accent-soft); border-bottom: 1px solid var(--accent);
       align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
@@ -599,7 +601,7 @@
     .drop-overlay.visible { display: flex; }
     .drop-card { padding: 14px 22px; border-radius: 10px; background: var(--bg-surface); border: 1px solid var(--accent); font-weight: 600; }
 
-    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; }
+    .drawer-backdrop { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; }
     .drawer-backdrop.visible { display: block; }
     .mobile-only { display: none; }
 
@@ -608,9 +610,8 @@
       .desktop-only { display: none !important; }
       .topbar { padding: 8px 12px; gap: 8px; }
       .source-bar { order: 3; flex: 1 0 100%; max-width: none; flex-wrap: wrap; }
-      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: min(92vw, 390px) !important; z-index: 50; transform: translateX(-105%); transition: transform 0.2s; }
+      .sidebar { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sidebar-width, 300px); z-index: 50; transform: translateX(-105%); transition: transform 0.2s; }
       .sidebar.mobile-open { transform: translateX(0); display: flex; }
-      .sidebar-resizer { display: none; }
       .reader-scroll { padding: 14px 12px; }
       .article-view { padding: 20px 18px; }
       .lib-btn { height: 34px; min-width: 34px; }
@@ -619,7 +620,8 @@
     @media (max-width: 640px) {
       .brand { font-size: 14px; }
       .btn, .input-ctrl, .select-ctrl { min-height: 36px; }
-      #btnMobileMenu, #btnCloseDrawer { width: 40px; height: 40px; padding: 0; }
+      #btnMobileMenu { min-width: 40px; height: 40px; padding: 0 10px; }
+      .nf-topbar { gap: 10px; }
       .source-bar .segmented { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
       .source-bar .seg-btn { text-align: center; padding: 6px 4px; }
       #btnTriggerFile { width: 100%; flex: 1 0 100%; }
@@ -637,7 +639,7 @@
       .sentence-block { padding: 8px 8px; gap: 8px; }
       .block-num { min-width: 26px; padding: 2px 5px; font-size: 11px; margin-top: 2px; }
       .editor-area { padding: 14px; min-height: 46dvh; }
-      .nf-wrap { padding: 14px 12px 24px; }
+      .nf-wrap { padding: 14px 10px 24px; gap: 16px; }
       .nf-card.in-row { width: 248px; }
       .scrubber { height: 12px; }
       .player-row { padding: 9px 12px max(10px, env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; gap: 8px; }
@@ -656,11 +658,11 @@
 
   <!-- Top Bar -->
   <header class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button type="button" class="btn mobile-only" id="btnMobileMenu">☰</button>
-      <div class="brand">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <button type="button" class="btn mobile-only btn-lib-trigger" id="btnMobileMenu" aria-label="Abrir biblioteca">☰</button>
+      <div class="brand" style="min-width:0;">
         <span class="brand-icon">🎧</span>
-        <span>Lector Universal</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;">Lector Universal</span>
       </div>
     </div>
 
@@ -681,7 +683,8 @@
       </span>
     </div>
 
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button type="button" class="btn tabular-nums" id="btnUnifiedSettings" title="Ajustes de lectura, voz y apariencia" aria-label="Ajustes" aria-expanded="false">⚙ <span class="desktop-only">Ajustes</span> <span id="headerRateTag" style="font-size:11px;opacity:0.8;">1.2x</span></button>
       <button type="button" class="btn" id="btnNewDoc">+ Nuevo</button>
     </div>
   </header>
@@ -711,19 +714,7 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-tabs">
-        <div class="segmented">
-          <button type="button" class="seg-btn active" id="tabLibraryBtn">Biblioteca (<span id="libCount">0</span>)</button>
-          <button type="button" class="seg-btn" id="tabSettingsBtn">Ajustes</button>
-        </div>
-        <div class="sidebar-tabs-right" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button type="button" class="btn" id="btnExpandSidebar" title="Expandir catálogo a pantalla completa">⛶ Expandir</button>
-          <button type="button" class="btn mobile-only" id="btnCloseDrawer">✕</button>
-        </div>
-      </div>
-
       <div class="sidebar-body">
-        <!-- Tab Library -->
         <div id="panelLibrary">
           <div class="lib-controls" id="libCompactControls">
             <input type="text" id="libSearchInput" class="input-ctrl" placeholder="Buscar por título, contenido o URL..." />
@@ -742,9 +733,75 @@
           </div>
           <div id="libraryList"></div>
         </div>
+      </div>
+      <div class="sidebar-resizer" id="sidebarResizer" title="Arrastra para ajustar el ancho hasta expandir (doble clic para restablecer)"></div>
+    </aside>
 
-        <!-- Tab Settings -->
-        <div id="panelSettings" class="settings-panel" style="display:none;">
+    <!-- Main Column -->
+    <main class="main-col" id="mainCol">
+      <div class="drop-overlay" id="dropOverlay">
+        <div class="drop-card">Suelta aquí tus archivos (.pdf, .docx, .doc, .txt)</div>
+      </div>
+
+      <div class="doc-toolbar">
+        <input type="text" id="docTitleInput" class="input-ctrl" style="flex:1;min-width:160px;font-weight:600;" placeholder="Título del documento..." />
+        <div class="doc-toolbar-actions">
+          <input type="text" id="searchInTextInput" class="input-ctrl" style="width:130px;" placeholder="Buscar..." />
+          <button type="button" class="btn" id="btnSearchInText" title="Buscar">🔍</button>
+          <button type="button" class="btn" id="btnToggleEdit">Editar</button>
+        </div>
+      </div>
+
+      <div class="bg-banner" id="bgBanner">
+        <span id="bgBannerText">Reproduciendo en segundo plano...</span>
+        <button type="button" class="btn btn-primary" id="btnReturnToBg">Volver a lectura</button>
+      </div>
+
+      <div class="reader-scroll" id="readerScroll">
+        <div class="reader-paper" id="readerPaper"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Unified Bottom Player -->
+  <footer class="player-footer">
+    <div class="scrubber" id="scrubberTrack" title="Clic para saltar">
+      <div class="scrubber-fill" id="scrubberFill"></div>
+    </div>
+    <div class="player-row">
+      <div class="player-transport">
+        <button type="button" class="btn btn-player-nav" id="btnPrevBlock" title="Oración anterior">◀</button>
+        <button type="button" class="btn btn-primary btn-player-play" id="btnPlayPause">▶ Play</button>
+        <button type="button" class="btn btn-player-nav" id="btnNextBlock" title="Oración siguiente">▶</button>
+        <button type="button" class="btn btn-player-stop" id="btnStop" title="Detener lectura" disabled>■ Stop</button>
+      </div>
+      <div class="player-status-cluster">
+        <div id="progressLabel" class="player-progress-legend tabular-nums">
+          Oración 0/0 · 0% · ~0 min restantes
+        </div>
+        <button type="button" class="btn btn-player-autoplay" id="btnAutoplayToggle">🔁 Autoplay: OFF</button>
+      </div>
+    </div>
+  </footer>
+  <!-- Unified Settings Modal -->
+  <div class="settings-modal-backdrop" id="settingsModalBackdrop">
+    <div class="settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="Ajustes">
+      <div class="settings-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--accent);">⚙</span>
+          <strong>Ajustes</strong>
+        </div>
+        <button type="button" class="btn" id="btnCloseSettings" aria-label="Cerrar ajustes" style="height:30px;width:30px;padding:0;">✕</button>
+      </div>
+      <div class="settings-modal-tabs">
+        <div class="segmented" role="tablist" aria-label="Secciones de ajustes">
+          <button type="button" class="seg-btn active" id="tabSettingsGeneral" role="tab" aria-selected="true">Voz y apariencia</button>
+          <button type="button" class="seg-btn" id="tabSettingsPron" role="tab" aria-selected="false">Pronunciación</button>
+        </div>
+      </div>
+      <div class="settings-modal-body">
+        <div id="panelSettings" class="settings-panel">
+          <div id="settingsGeneralPane" style="display:flex;flex-direction:column;gap:16px;">
           <div class="settings-section">
             <div class="row-between">
               <h3>Voz y audio</h3>
@@ -831,109 +888,24 @@
               <button type="button" class="seg-btn" data-width="960px">Amplio</button>
             </div>
           </div>
+          </div>
 
-          <hr class="divider" />
-
-          <div class="settings-section">
-            <h3>Pronunciación personalizada</h3>
+          <div id="settingsPronPane" class="settings-section" style="display:none;">
+            <div>
+              <h3>Pronunciación personalizada</h3>
+              <p style="margin:4px 0 0;font-size:11px;color:var(--text-muted);">Sustituye siglas, nombres o términos al leer el documento activo.</p>
+            </div>
             <div class="pron-form">
-              <input type="text" id="pronSearch" class="input-ctrl" placeholder="Original" />
-              <input type="text" id="pronReplace" class="input-ctrl" placeholder="Leer como" />
+              <input type="text" id="pronSearch" class="input-ctrl" placeholder="Original (ej. IA)" />
+              <input type="text" id="pronReplace" class="input-ctrl" placeholder="Leer como..." />
               <button type="button" class="btn" id="btnAddPron">+</button>
             </div>
-            <div id="pronList" style="display:flex;flex-direction:column;gap:4px;"></div>
+            <div id="pronList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
       </div>
-      <div class="sidebar-resizer desktop-only" id="sidebarResizer" title="Arrastra para ajustar el ancho (doble clic para restablecer)"></div>
-    </aside>
-
-    <!-- Main Column -->
-    <main class="main-col" id="mainCol">
-      <div class="drop-overlay" id="dropOverlay">
-        <div class="drop-card">Suelta aquí tus archivos (.pdf, .docx, .doc, .txt)</div>
-      </div>
-
-      <div class="doc-toolbar">
-        <input type="text" id="docTitleInput" class="input-ctrl" style="flex:1;min-width:160px;font-weight:600;" placeholder="Título del documento..." />
-        <div class="doc-toolbar-actions">
-          <input type="text" id="searchInTextInput" class="input-ctrl" style="width:130px;" placeholder="Buscar..." />
-          <button type="button" class="btn" id="btnSearchInText" title="Buscar">🔍</button>
-          <button type="button" class="btn tabular-nums" id="btnQuickSettings" title="Ajustes rápidos de lectura y voz">⚙ <span id="quickRateTag">1.2x</span></button>
-          <button type="button" class="btn" id="btnToggleEdit">Editar</button>
-        </div>
-
-        <div class="quick-settings-pop" id="quickSettingsPop">
-          <div class="row-between">
-            <strong style="color:var(--text-main);">Ajustes rápidos de lectura</strong>
-            <button type="button" class="btn" id="btnCloseQuickSettings" style="height:28px;width:28px;padding:0;">✕</button>
-          </div>
-          <div>
-            <div class="row-between"><span>Velocidad</span><span id="quickRateLabel" class="tabular-nums">1.2x</span></div>
-            <input type="range" id="quickRateRange" min="0.5" max="2.0" step="0.1" value="1.2" style="width:100%;accent-color:var(--accent);margin-top:4px;" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="row-between input-ctrl" style="padding:0 8px;">
-              <button type="button" class="icon-btn" id="quickFontDec"><strong>A-</strong></button>
-              <span id="quickFontLabel" class="tabular-nums">18 px</span>
-              <button type="button" class="icon-btn" id="quickFontInc"><strong>A+</strong></button>
-            </div>
-            <select id="quickThemeSelect" class="select-ctrl">
-              <option value="dark">Dark</option>
-              <option value="high-contrast">Alto Contraste</option>
-              <option value="terminal">Terminal</option>
-              <option value="light">Light</option>
-              <option value="blue">Blue</option>
-              <option value="gothic">Gothic</option>
-              <option value="vampire">Vampire</option>
-              <option value="sepia">Sepia</option>
-              <option value="celestes">Celestes</option>
-            </select>
-          </div>
-          <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
-            <button type="button" class="seg-btn active" data-font="serif">Serif</button>
-            <button type="button" class="seg-btn" data-font="sans">Sans</button>
-            <button type="button" class="seg-btn" data-font="mono">Mono</button>
-          </div>
-          <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
-            <button type="button" class="seg-btn" data-width="620px">Estrecho</button>
-            <button type="button" class="seg-btn active" data-width="760px">Medio</button>
-            <button type="button" class="seg-btn" data-width="960px">Amplio</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-banner" id="bgBanner">
-        <span id="bgBannerText">Reproduciendo en segundo plano...</span>
-        <button type="button" class="btn btn-primary" id="btnReturnToBg">Volver a lectura</button>
-      </div>
-
-      <div class="reader-scroll" id="readerScroll">
-        <div class="reader-paper" id="readerPaper"></div>
-      </div>
-    </main>
+    </div>
   </div>
-
-  <!-- Unified Bottom Player -->
-  <footer class="player-footer">
-    <div class="scrubber" id="scrubberTrack" title="Clic para saltar">
-      <div class="scrubber-fill" id="scrubberFill"></div>
-    </div>
-    <div class="player-row">
-      <div class="player-transport">
-        <button type="button" class="btn btn-player-nav" id="btnPrevBlock" title="Oración anterior">◀</button>
-        <button type="button" class="btn btn-primary btn-player-play" id="btnPlayPause">▶ Play</button>
-        <button type="button" class="btn btn-player-nav" id="btnNextBlock" title="Oración siguiente">▶</button>
-        <button type="button" class="btn btn-player-stop" id="btnStop" title="Detener lectura" disabled>■ Stop</button>
-      </div>
-      <div class="player-status-cluster">
-        <div id="progressLabel" class="player-progress-legend tabular-nums">
-          Oración 0/0 · 0% · ~0 min restantes
-        </div>
-        <button type="button" class="btn btn-player-autoplay" id="btnAutoplayToggle">🔁 Autoplay: OFF</button>
-      </div>
-    </div>
-  </footer>
 </div>
 
 <script>
@@ -965,6 +937,7 @@
       prefs = {
         ...defaultPrefs,
         ...p,
+        focusMode: false,
         catalogLayout: 'list',
         listTitleLines: 'full',
         listRowWidth: Math.min(100, Math.max(45, Number(p.listRowWidth) || 67)),
@@ -1023,10 +996,10 @@
     btnTriggerFile: $('btnTriggerFile'), statusBanner: $('statusBanner'),
     rawHtmlBar: $('rawHtmlBar'), rawHtmlInput: $('rawHtmlInput'),
     sidebar: $('sidebar'), drawerBackdrop: $('drawerBackdrop'),
-    libCount: $('libCount'), libSearchInput: $('libSearchInput'), libSortSelect: $('libSortSelect'),
+    libSearchInput: $('libSearchInput'), libSortSelect: $('libSortSelect'),
     storageMeter: $('storageMeter'), libraryList: $('libraryList'),
-    panelLibrary: $('panelLibrary'), panelSettings: $('panelSettings'),
-    tabLibraryBtn: $('tabLibraryBtn'), tabSettingsBtn: $('tabSettingsBtn'),
+    settingsModalBackdrop: $('settingsModalBackdrop'),
+    btnUnifiedSettings: $('btnUnifiedSettings'),
     voiceSelect: $('voiceSelect'), langDetectedLabel: $('langDetectedLabel'),
     rateRange: $('rateRange'), rateLabel: $('rateLabel'),
     pitchRange: $('pitchRange'), pitchLabel: $('pitchLabel'),
@@ -1075,7 +1048,6 @@
       }
     } catch {}
     els.storageMeter.textContent = `${Math.round(bytes / 1024)} KB`;
-    els.libCount.textContent = String(library.length);
   }
 
   function applyThemeAndTypography() {
@@ -1088,18 +1060,17 @@
     document.documentElement.style.setProperty('--font-reader', fontMap[prefs.fontFamily] || fontMap.serif);
     document.documentElement.style.setProperty('--size-reader', `${prefs.fontSize}px`);
     document.documentElement.style.setProperty('--width-reader', prefs.readingWidth);
-    const safeSw = Math.min(560, Math.max(300, Number(prefs.sidebarWidth) || 380));
+    const vw = window.innerWidth || 1280;
+    const minSw = vw <= 960 ? 250 : 280;
+    const maxSw = vw <= 960 ? Math.max(255, Math.round(vw * 0.92)) : Math.max(360, Math.round(vw * 0.94));
+    const safeSw = Math.min(maxSw, Math.max(minSw, Number(prefs.sidebarWidth) || 380));
     document.documentElement.style.setProperty('--sidebar-width', `${safeSw}px`);
     els.libSortSelect.value = prefs.librarySort || 'created';
     els.themeSelect.value = prefs.theme;
-    if ($('quickThemeSelect')) $('quickThemeSelect').value = prefs.theme;
     els.fontSizeLabel.textContent = `${prefs.fontSize} px`;
-    if ($('quickFontLabel')) $('quickFontLabel').textContent = `${prefs.fontSize} px`;
     els.rateRange.value = String(prefs.rate);
     els.rateLabel.textContent = `${Number(prefs.rate).toFixed(1)}x`;
-    if ($('quickRateRange')) $('quickRateRange').value = String(prefs.rate);
-    if ($('quickRateLabel')) $('quickRateLabel').textContent = `${Number(prefs.rate).toFixed(1)}x`;
-    if ($('quickRateTag')) $('quickRateTag').textContent = `${Number(prefs.rate).toFixed(1)}x`;
+    if ($('headerRateTag')) $('headerRateTag').textContent = `${Number(prefs.rate).toFixed(1)}x`;
     els.pitchRange.value = String(prefs.pitch);
     els.pitchLabel.textContent = `${Number(prefs.pitch).toFixed(1)}x`;
     els.chkAutoplayPlaylist.checked = !!prefs.autoplayPlaylist;
@@ -1115,8 +1086,11 @@
     els.sidebar.classList.remove('hidden-desktop');
     $('mainCol').style.display = isFs ? 'none' : 'flex';
     $('libCompactControls').style.display = isFs ? 'none' : 'flex';
-    $('btnCloseDrawer').style.display = isFs ? 'none' : '';
-    $('btnExpandSidebar').textContent = isFs ? '◧ Vista lateral' : '⛶ Expandir';
+    const menuBtn = $('btnMobileMenu');
+    if (menuBtn) {
+      menuBtn.innerHTML = '☰';
+      menuBtn.title = isFs ? 'Volver al lector' : 'Abrir biblioteca';
+    }
     persistPrefs();
   }
 
@@ -2096,9 +2070,20 @@
 
   function renderPronunciation() {
     const item = getActiveItem();
+    const rules = item?.reglasPronunciacion || [];
+    const tabPron = $('tabSettingsPron');
+    if (tabPron) {
+      tabPron.textContent = rules.length ? `Pronunciación (${rules.length})` : 'Pronunciación';
+    }
     els.pronList.innerHTML = '';
-    if (!item || !item.reglasPronunciacion?.length) return;
-    item.reglasPronunciacion.forEach((r, idx) => {
+    if (!item || !rules.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'margin:0;padding:12px;text-align:center;border-radius:8px;border:1px dashed var(--border-subtle);color:var(--text-muted);font-size:12px;';
+      empty.textContent = 'Sin reglas para el documento activo.';
+      els.pronList.appendChild(empty);
+      return;
+    }
+    rules.forEach((r, idx) => {
       const div = document.createElement('div');
       div.className = 'pron-item';
       div.innerHTML = `<span><strong>${r.buscar}</strong> → ${r.reemplazo}</span>`;
@@ -3026,16 +3011,71 @@
 
   // Events
   function closeMobileDrawer() { els.sidebar.classList.remove('mobile-open'); els.drawerBackdrop.classList.remove('visible'); }
-  function toggleSidebarFullscreen() {
-    prefs.sidebarFullscreen = !prefs.sidebarFullscreen;
-    if (prefs.sidebarFullscreen) { prefs.focusMode = false; closeMobileDrawer(); }
+  let settingsTab = 'general';
+  function setSettingsTab(tab) {
+    settingsTab = tab === 'pronunciation' ? 'pronunciation' : 'general';
+    const isPron = settingsTab === 'pronunciation';
+    if ($('settingsGeneralPane')) $('settingsGeneralPane').style.display = isPron ? 'none' : 'flex';
+    if ($('settingsPronPane')) $('settingsPronPane').style.display = isPron ? 'flex' : 'none';
+    if ($('tabSettingsGeneral')) {
+      $('tabSettingsGeneral').classList.toggle('active', !isPron);
+      $('tabSettingsGeneral').setAttribute('aria-selected', !isPron ? 'true' : 'false');
+    }
+    if ($('tabSettingsPron')) {
+      $('tabSettingsPron').classList.toggle('active', isPron);
+      $('tabSettingsPron').setAttribute('aria-selected', isPron ? 'true' : 'false');
+    }
+  }
+  function setSettingsModalOpen(open) {
+    if (!els.settingsModalBackdrop) return;
+    els.settingsModalBackdrop.classList.toggle('open', open);
+    if (els.btnUnifiedSettings) {
+      els.btnUnifiedSettings.setAttribute('aria-expanded', open ? 'true' : 'false');
+      els.btnUnifiedSettings.style.borderColor = open ? 'var(--accent)' : 'var(--border-subtle)';
+      els.btnUnifiedSettings.style.color = open ? 'var(--accent)' : 'var(--text-main)';
+      els.btnUnifiedSettings.style.background = open ? 'var(--accent-soft)' : 'var(--bg-elevated)';
+    }
+  }
+  function setLibraryViewMode(mode) {
+    if (mode === 'expanded') {
+      prefs.sidebarFullscreen = true;
+      prefs.focusMode = false;
+      closeMobileDrawer();
+    } else {
+      const vw = window.innerWidth || 1280;
+      prefs.sidebarFullscreen = false;
+      prefs.focusMode = false;
+      prefs.sidebarWidth = Math.min(Math.round(vw * 0.72), Math.max(vw <= 960 ? 250 : 280, Number(prefs.sidebarWidth) || 380));
+      if (vw <= 960) {
+        els.sidebar.classList.add('mobile-open');
+        els.drawerBackdrop.classList.add('visible');
+      } else {
+        closeMobileDrawer();
+      }
+    }
     applyThemeAndTypography();
     renderLibrary();
   }
-  $('btnMobileMenu').onclick = () => { els.sidebar.classList.add('mobile-open'); els.drawerBackdrop.classList.add('visible'); };
-  $('btnCloseDrawer').onclick = closeMobileDrawer;
+  $('btnMobileMenu').onclick = () => {
+    if (prefs.sidebarFullscreen) {
+      prefs.sidebarFullscreen = false;
+      prefs.focusMode = false;
+      closeMobileDrawer();
+      applyThemeAndTypography();
+      renderLibrary();
+      return;
+    }
+    if (els.sidebar.classList.contains('mobile-open')) {
+      closeMobileDrawer();
+      return;
+    }
+    setLibraryViewMode('lateral');
+  };
   els.drawerBackdrop.onclick = closeMobileDrawer;
-  $('btnExpandSidebar').onclick = toggleSidebarFullscreen;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 960) closeMobileDrawer();
+    applyThemeAndTypography();
+  });
 
   $('sourceTabs').onclick = (e) => {
     const btn = e.target.closest('[data-mode]');
@@ -3072,8 +3112,22 @@
   };
 
   $('btnNewDoc').onclick = createBlankDoc;
-  els.tabLibraryBtn.onclick = () => { els.tabLibraryBtn.classList.add('active'); els.tabSettingsBtn.classList.remove('active'); els.panelLibrary.style.display = 'block'; els.panelSettings.style.display = 'none'; };
-  els.tabSettingsBtn.onclick = () => { els.tabSettingsBtn.classList.add('active'); els.tabLibraryBtn.classList.remove('active'); els.panelSettings.style.display = 'flex'; els.panelLibrary.style.display = 'none'; };
+  if (els.btnUnifiedSettings) {
+    els.btnUnifiedSettings.onclick = () => {
+      const isOpen = els.settingsModalBackdrop.classList.contains('open');
+      setSettingsModalOpen(!isOpen);
+    };
+  }
+  if ($('btnCloseSettings')) {
+    $('btnCloseSettings').onclick = () => setSettingsModalOpen(false);
+  }
+  if ($('tabSettingsGeneral')) $('tabSettingsGeneral').onclick = () => setSettingsTab('general');
+  if ($('tabSettingsPron')) $('tabSettingsPron').onclick = () => setSettingsTab('pronunciation');
+  if (els.settingsModalBackdrop) {
+    els.settingsModalBackdrop.onclick = (e) => {
+      if (e.target === els.settingsModalBackdrop) setSettingsModalOpen(false);
+    };
+  }
   els.libSearchInput.oninput = renderLibrary;
   els.libSortSelect.onchange = () => {
     prefs.librarySort = els.libSortSelect.value;
@@ -3094,28 +3148,67 @@
   const resizer = $('sidebarResizer');
   if (resizer) {
     let resizing = false;
-    resizer.onmousedown = (e) => {
-      e.preventDefault();
-      resizing = true;
-      resizer.classList.add('active');
-      document.body.style.cursor = 'col-resize';
-    };
-    resizer.ondblclick = () => {
-      prefs.sidebarWidth = 380;
-      applyThemeAndTypography();
-    };
-    window.addEventListener('mousemove', (e) => {
-      if (!resizing) return;
-      prefs.sidebarWidth = Math.min(560, Math.max(300, Math.round(e.clientX)));
-      document.documentElement.style.setProperty('--sidebar-width', `${prefs.sidebarWidth}px`);
-    });
-    window.addEventListener('mouseup', () => {
+    const stopResize = (shouldPersist) => {
       if (!resizing) return;
       resizing = false;
       resizer.classList.remove('active');
+      els.sidebar.classList.remove('resizing');
       document.body.style.cursor = '';
-      persistPrefs();
+      document.body.style.userSelect = '';
+      if (shouldPersist) persistPrefs();
+    };
+    resizer.onpointerdown = (e) => {
+      e.preventDefault();
+      resizing = true;
+      resizer.classList.add('active');
+      els.sidebar.classList.add('resizing');
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    };
+    resizer.ondblclick = () => {
+      if (prefs.sidebarFullscreen) {
+        setLibraryViewMode('lateral');
+      } else {
+        prefs.sidebarWidth = 380;
+        applyThemeAndTypography();
+      }
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (!resizing) return;
+      const vw = window.innerWidth || 1280;
+      const isMob = vw <= 960;
+      const minW = isMob ? 250 : 280;
+      const expandX = isMob ? Math.round(vw * 0.91) : Math.max(560, vw - 64);
+      const collapseX = isMob ? Math.round(vw * 0.87) : Math.max(520, vw - 96);
+      const rawX = Math.round(e.clientX);
+      if (!prefs.sidebarFullscreen && rawX >= expandX) {
+        prefs.sidebarFullscreen = true;
+        prefs.focusMode = false;
+        closeMobileDrawer();
+        applyThemeAndTypography();
+        renderLibrary();
+        return;
+      }
+      if (prefs.sidebarFullscreen && rawX <= collapseX) {
+        prefs.sidebarFullscreen = false;
+        prefs.focusMode = false;
+        prefs.sidebarWidth = Math.max(minW, rawX);
+        if (isMob) {
+          els.sidebar.classList.add('mobile-open');
+          els.drawerBackdrop.classList.add('visible');
+        } else {
+          closeMobileDrawer();
+        }
+        applyThemeAndTypography();
+        renderLibrary();
+        return;
+      }
+      if (prefs.sidebarFullscreen) return;
+      prefs.sidebarWidth = Math.max(minW, rawX);
+      document.documentElement.style.setProperty('--sidebar-width', `${prefs.sidebarWidth}px`);
     });
+    window.addEventListener('pointerup', () => stopResize(true));
+    window.addEventListener('pointercancel', () => stopResize(true));
   }
 
   els.voiceSelect.onchange = () => { prefs.voiceSelection = els.voiceSelect.value; persistPrefs(); };
@@ -3145,12 +3238,6 @@
 
   els.themeSelect.onchange = () => { prefs.theme = els.themeSelect.value; applyThemeAndTypography(); };
   document.querySelectorAll('[data-theme-btn]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.themeBtn; applyThemeAndTypography(); });
-  if ($('quickThemeSelect')) $('quickThemeSelect').onchange = () => { prefs.theme = $('quickThemeSelect').value; applyThemeAndTypography(); };
-  if ($('quickRateRange')) $('quickRateRange').oninput = () => { prefs.rate = parseFloat($('quickRateRange').value); applyThemeAndTypography(); const it = getActiveItem(); updatePlayerUI(buildBlocks(it?.texto || '', it?.reglasPronunciacion || [], it?.titulo || 'Documento sin título')); };
-  if ($('btnQuickSettings')) $('btnQuickSettings').onclick = () => { $('quickSettingsPop').classList.toggle('open'); };
-  if ($('btnCloseQuickSettings')) $('btnCloseQuickSettings').onclick = () => { $('quickSettingsPop').classList.remove('open'); };
-  if ($('quickFontDec')) $('quickFontDec').onclick = () => { prefs.fontSize = Math.max(14, prefs.fontSize - 2); applyThemeAndTypography(); };
-  if ($('quickFontInc')) $('quickFontInc').onclick = () => { prefs.fontSize = Math.min(28, prefs.fontSize + 2); applyThemeAndTypography(); };
   document.querySelectorAll('[data-font]').forEach(b => b.onclick = () => { prefs.fontFamily = b.dataset.font; applyThemeAndTypography(); });
   document.querySelectorAll('[data-width]').forEach(b => b.onclick = () => { prefs.readingWidth = b.dataset.width; applyThemeAndTypography(); });
   $('btnFontDec').onclick = () => { prefs.fontSize = Math.max(14, prefs.fontSize - 1); applyThemeAndTypography(); };
@@ -3238,9 +3325,9 @@
     else if (e.code === 'ArrowRight') { e.preventDefault(); $('btnNextBlock').click(); }
     else if (e.code === 'ArrowLeft') { e.preventDefault(); $('btnPrevBlock').click(); }
     else if (e.code === 'Escape') {
-      if ($('quickSettingsPop')?.classList.contains('open')) {
+      if (els.settingsModalBackdrop?.classList.contains('open')) {
         e.preventDefault();
-        $('quickSettingsPop').classList.remove('open');
+        setSettingsModalOpen(false);
         return;
       }
       closeMobileDrawer();
