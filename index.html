@@ -210,12 +210,17 @@
       flex: 0 0 auto; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
       padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .brand {
+      display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; white-space: nowrap;
+      background: transparent; border: none; color: var(--text-main); font-family: inherit;
+      padding: 4px 8px 4px 4px; margin-left: -4px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+    }
+    .brand:hover { background: var(--accent-soft); }
     .brand-icon {
       width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: var(--accent-contrast);
       display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
     }
-    .source-bar { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; max-width: 680px; }
+    .source-bar { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     .segmented {
       display: inline-flex; padding: 2px; border-radius: 8px; border: 1px solid var(--border-subtle);
       background: var(--bg-elevated); flex-shrink: 0;
@@ -239,37 +244,32 @@
     .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
     .btn-warn { background: var(--warning); border-color: var(--warning); color: #000000; }
 
-    .raw-html-bar {
-      display: none; padding: 10px 14px; gap: 10px; align-items: flex-start;
-      background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);
+    .add-modal-tabs .segmented { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; }
+    .add-modal-tabs .seg-btn { min-height: 42px; padding: 9px 6px; font-size: 14px; border-radius: 8px; text-align: center; }
+    .add-field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .add-textarea {
+      width: 100%; min-height: 140px; max-height: 240px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-main);
+      font-family: inherit; font-size: 14px; resize: vertical; outline: none; line-height: 1.5;
     }
-    .raw-html-bar.visible { display: flex; }
-    .raw-html-bar textarea {
-      flex: 1; height: 64px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-subtle);
-      background: var(--bg-surface); color: var(--text-main); font-family: 'JetBrains Mono', monospace; font-size: 12px; resize: none; outline: none;
+    .add-textarea:focus { border-color: var(--accent); }
+    .add-textarea.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .add-dropzone {
+      width: 100%; padding: 36px 16px; border-radius: 14px; border: 2px dashed var(--border-strong);
+      background: var(--bg-elevated); color: var(--text-main); font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
     }
-    .multi-url-bar {
-      display: none; flex-direction: column; gap: 8px; padding: 10px 14px;
-      background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);
-    }
-    .multi-url-bar.visible { display: flex; }
-    .multi-url-top { display: flex; gap: 8px; align-items: flex-start; }
-    .multi-url-top textarea {
-      flex: 1; min-height: 68px; max-height: 150px; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);
-      font-family: inherit; font-size: 12px; resize: vertical; outline: none;
-    }
-    .multi-url-top textarea:focus { border-color: var(--accent); }
-    .multi-url-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-    .multi-url-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--text-secondary); }
+    .add-dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .multi-url-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
     .multi-url-report {
-      display: none; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto;
-      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); font-size: 11px;
+      display: none; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); font-size: 12px;
     }
     .multi-url-report.visible { display: flex; }
     .multi-url-report-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-bottom: 4px; border-bottom: 1px solid var(--border-subtle); font-weight: 600;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle); font-weight: 600;
     }
     .multi-url-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
     .multi-url-row-main { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
@@ -290,13 +290,43 @@
     }
     .sidebar.resizing { transition: none !important; }
     .sidebar-resizer {
-      position: absolute; top: 0; right: 0; bottom: 0; width: 14px; cursor: col-resize; z-index: 20;
-      display: flex; align-items: center; justify-content: center; touch-action: none;
+      position: absolute; top: 0; right: 0; bottom: 0; width: 28px; cursor: col-resize; z-index: 20;
+      display: flex; align-items: center; justify-content: flex-end; touch-action: none;
     }
-    .sidebar-resizer::after {
-      content: ''; width: 4px; height: 48px; border-radius: 999px; background: var(--border-strong); opacity: 0.6; transition: background 0.15s, opacity 0.15s;
+    .sidebar-resizer .resizer-grip {
+      width: 24px; padding: 10px 3px; border-radius: 10px 0 0 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); border-right: none;
+      box-shadow: -2px 3px 10px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .sidebar-resizer:hover::after, .sidebar-resizer.active::after { background: var(--accent); opacity: 1; }
+    .sidebar-resizer .resizer-arrow-left { display: none; }
+    .sidebar-resizer .resizer-arrow-right {
+      display: block; color: var(--text-secondary); font-size: 16px; font-weight: 800; line-height: 1; transition: color 0.15s;
+    }
+    .sidebar-resizer .resizer-bar {
+      width: 4px; height: 16px; border-radius: 999px; background: var(--border-strong); opacity: 0.85; transition: background 0.15s, opacity 0.15s;
+    }
+    .sidebar-resizer:hover .resizer-grip, .sidebar-resizer.active .resizer-grip {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .sidebar-resizer:hover .resizer-arrow-right, .sidebar-resizer.active .resizer-arrow-right { color: var(--accent); }
+    .sidebar-resizer:hover .resizer-bar, .sidebar-resizer.active .resizer-bar { background: var(--accent); opacity: 1; }
+    .sidebar.fullscreen .sidebar-resizer { width: 32px; justify-content: flex-end; }
+    .sidebar.fullscreen .sidebar-resizer .resizer-grip {
+      width: 28px; padding: 14px 4px; border-radius: 12px 0 0 12px; gap: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--accent); border-right: none;
+      box-shadow: -3px 4px 14px rgba(0,0,0,0.28); transition: background 0.15s;
+    }
+    .sidebar.fullscreen .sidebar-resizer .resizer-arrow-right { display: none; }
+    .sidebar.fullscreen .sidebar-resizer .resizer-arrow-left {
+      display: block; color: var(--accent); font-size: 20px; font-weight: 800; line-height: 1;
+    }
+    .sidebar.fullscreen .sidebar-resizer .resizer-bar {
+      width: 4px; height: 20px; background: var(--accent); opacity: 0.9;
+    }
+    .sidebar.fullscreen .sidebar-resizer:hover .resizer-grip,
+    .sidebar.fullscreen .sidebar-resizer.active .resizer-grip { background: var(--accent-soft); }
     .sidebar-body { flex: 1; min-height: 0; overflow-y: auto; }
     .lib-controls { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
     .lib-hint { margin: 0; font-size: 11px; color: var(--text-muted); line-height: 1.35; }
@@ -490,15 +520,18 @@
     .nf-list-field.narrow { flex: 0 0 108px; min-width: 108px; }
     .nf-list-field label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
 
-    .settings-panel { padding: 14px; display: flex; flex-direction: column; gap: 16px; font-size: 12px; }
-    .settings-section { display: flex; flex-direction: column; gap: 10px; }
-    .settings-section h3 { margin: 0; font-size: 12px; font-weight: 700; }
+    .settings-panel { padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; font-size: 14px; }
+    .settings-section { display: flex; flex-direction: column; gap: 14px; }
+    .settings-section h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .settings-panel .input-ctrl, .settings-panel .select-ctrl, .settings-panel .btn { height: 40px; font-size: 14px; padding: 0 12px; }
+    .settings-panel .segmented { padding: 4px; border-radius: 10px; }
+    .settings-panel .segmented .seg-btn { padding: 8px 6px; font-size: 14px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); }
     .divider { border: none; border-top: 1px solid var(--border-subtle); margin: 0; }
-    .pron-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+    .pron-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
     .pron-item {
-      display: flex; justify-content: space-between; align-items: center; padding: 5px 8px;
-      border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); font-size: 11px;
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); font-size: 14px;
     }
 
     /* Main Reader Column */
@@ -515,19 +548,23 @@
     }
     .settings-modal-backdrop.open { display: flex; }
     .settings-modal {
-      width: min(100%, 440px); max-height: 86dvh; border-radius: 16px;
+      width: min(100%, 520px); max-height: 88dvh; border-radius: 16px;
       border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-main);
       box-shadow: 0 20px 50px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden;
     }
     .settings-modal-head {
-      flex: 0 0 auto; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px;
+      flex: 0 0 auto; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px;
     }
     .settings-modal-tabs {
-      flex: 0 0 auto; padding: 10px 16px; border-bottom: 1px solid var(--border-subtle);
+      flex: 0 0 auto; padding: 12px 20px; border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-surface);
     }
-    .settings-modal-tabs .segmented { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }
+    .settings-modal-tabs .segmented { width: 100%; display: grid; grid-template-columns: 0.68fr 1fr 1.32fr; gap: 4px; padding: 4px; border-radius: 12px; }
+    .settings-modal-tabs .seg-btn { min-height: 44px; padding: 10px 8px; font-size: 14px; border-radius: 8px; text-align: center; }
+    @media (max-width: 480px) {
+      .settings-modal-tabs .seg-btn { font-size: 13px; padding: 10px 4px; }
+    }
     .settings-modal-body { flex: 1; min-height: 0; overflow-y: auto; }
     .bg-banner {
       display: none; padding: 6px 14px; background: var(--accent-soft); border-bottom: 1px solid var(--accent);
@@ -609,7 +646,6 @@
       .mobile-only { display: inline-flex; }
       .desktop-only { display: none !important; }
       .topbar { padding: 8px 12px; gap: 8px; }
-      .source-bar { order: 3; flex: 1 0 100%; max-width: none; flex-wrap: wrap; }
       .sidebar { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sidebar-width, 300px); z-index: 50; transform: translateX(-105%); transition: transform 0.2s; }
       .sidebar.mobile-open { transform: translateX(0); display: flex; }
       .reader-scroll { padding: 14px 12px; }
@@ -622,12 +658,6 @@
       .btn, .input-ctrl, .select-ctrl { min-height: 36px; }
       #btnMobileMenu { min-width: 40px; height: 40px; padding: 0 10px; }
       .nf-topbar { gap: 10px; }
-      .source-bar .segmented { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
-      .source-bar .seg-btn { text-align: center; padding: 6px 4px; }
-      #btnTriggerFile { width: 100%; flex: 1 0 100%; }
-      .multi-url-top { flex-direction: column; }
-      .multi-url-btns { flex-direction: row; width: 100%; justify-content: space-between; }
-      #statusBanner { display: none; }
       .doc-toolbar { padding: 8px 10px; }
       .doc-toolbar-actions { width: 100%; justify-content: space-between; }
       .doc-toolbar-actions #searchInTextInput { flex: 1; min-width: 0; width: auto !important; }
@@ -660,27 +690,14 @@
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <button type="button" class="btn mobile-only btn-lib-trigger" id="btnMobileMenu" aria-label="Abrir biblioteca">☰</button>
-      <div class="brand" style="min-width:0;">
+      <button type="button" class="brand" id="btnBrandLateral" style="min-width:0;" title="Volver a vista lateral" aria-label="Lector Universal: volver a vista lateral">
         <span class="brand-icon">🎧</span>
         <span style="overflow:hidden;text-overflow:ellipsis;">Lector Universal</span>
-      </div>
+      </button>
     </div>
 
     <div class="source-bar">
-      <div class="segmented" id="sourceTabs">
-        <button type="button" class="seg-btn active" data-mode="text">Texto</button>
-        <button type="button" class="seg-btn" data-mode="file">Archivo</button>
-        <button type="button" class="seg-btn" data-mode="url">URL</button>
-        <button type="button" class="seg-btn" data-mode="html">HTML</button>
-      </div>
-
-      <button type="button" id="btnTriggerFile" class="btn" style="display:none;flex:1;">
-        Seleccionar PDF, Word (.docx/.doc) o TXT
-      </button>
-
-      <span id="statusBanner" style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-        Listo. Todo se guarda en LocalStorage.
-      </span>
+      <button type="button" class="btn" id="btnOpenAddModal" aria-label="Añadir contenido" aria-expanded="false" title="Añadir contenido (Texto, Archivo, URL o HTML)" style="background:var(--accent-soft);border-color:var(--accent);color:var(--accent);">+ Add</button>
     </div>
 
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -688,26 +705,6 @@
       <button type="button" class="btn" id="btnNewDoc">+ Nuevo</button>
     </div>
   </header>
-
-  <div class="multi-url-bar" id="multiUrlBar">
-    <div class="multi-url-top">
-      <textarea id="multiUrlInput" placeholder="Pega aquí texto, notas o listas con una o varias URLs mezcladas (se creará un ítem de lectura por cada enlace válido)..."></textarea>
-      <div class="multi-url-btns">
-        <button type="button" class="btn btn-primary" id="btnExtractMultiUrls" disabled>🌐 Extraer URLs</button>
-        <button type="button" class="btn" id="btnClearMultiUrls" style="display:none;">Limpiar</button>
-      </div>
-    </div>
-    <div class="multi-url-meta">
-      <span id="multiUrlCounts">Pega texto libre con enlaces mezclados; las URLs inválidas o fallidas se registran sin detener las demás.</span>
-      <span id="multiUrlProgress" style="color:var(--accent);font-weight:600;"></span>
-    </div>
-    <div class="multi-url-report" id="multiUrlReport"></div>
-  </div>
-
-  <div class="raw-html-bar" id="rawHtmlBar">
-    <textarea id="rawHtmlInput" placeholder="Pega aquí el código fuente HTML de cualquier página web..."></textarea>
-    <button type="button" class="btn btn-primary" id="btnProcessHtml">Procesar HTML</button>
-  </div>
 
   <div class="workspace">
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -734,7 +731,13 @@
           <div id="libraryList"></div>
         </div>
       </div>
-      <div class="sidebar-resizer" id="sidebarResizer" title="Arrastra para ajustar el ancho hasta expandir (doble clic para restablecer)"></div>
+      <div class="sidebar-resizer" id="sidebarResizer" title="Arrastra para ajustar el ancho o cambiar entre Vista lateral y Expandir (doble clic para cambiar)">
+        <span class="resizer-grip" aria-hidden="true">
+          <span class="resizer-arrow-right">›</span>
+          <span class="resizer-arrow-left">‹</span>
+          <span class="resizer-bar"></span>
+        </span>
+      </div>
     </aside>
 
     <!-- Main Column -->
@@ -791,25 +794,25 @@
           <span style="color:var(--accent);">⚙</span>
           <strong>Ajustes</strong>
         </div>
-        <button type="button" class="btn" id="btnCloseSettings" aria-label="Cerrar ajustes" style="height:30px;width:30px;padding:0;">✕</button>
+        <button type="button" class="btn" id="btnCloseSettings" aria-label="Cerrar ajustes" style="height:36px;width:36px;padding:0;font-size:15px;">✕</button>
       </div>
       <div class="settings-modal-tabs">
         <div class="segmented" role="tablist" aria-label="Secciones de ajustes">
-          <button type="button" class="seg-btn active" id="tabSettingsGeneral" role="tab" aria-selected="true">Voz y apariencia</button>
+          <button type="button" class="seg-btn active" id="tabSettingsVoice" role="tab" aria-selected="true">Voz</button>
+          <button type="button" class="seg-btn" id="tabSettingsAppearance" role="tab" aria-selected="false">Apariencia</button>
           <button type="button" class="seg-btn" id="tabSettingsPron" role="tab" aria-selected="false">Pronunciación</button>
         </div>
       </div>
       <div class="settings-modal-body">
         <div id="panelSettings" class="settings-panel">
-          <div id="settingsGeneralPane" style="display:flex;flex-direction:column;gap:16px;">
-          <div class="settings-section">
+          <div id="settingsVoicePane" class="settings-section">
             <div class="row-between">
               <h3>Voz y audio</h3>
-              <span id="langDetectedLabel" style="font-size:11px;">ES</span>
+              <span id="langDetectedLabel" style="font-size:13px;">ES</span>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:8px;">
               <select id="voiceSelect" class="select-ctrl" style="flex:1;min-width:0;"></select>
-              <button type="button" class="btn" id="btnRefreshVoices" title="Recargar voces">↻</button>
+              <button type="button" class="btn" id="btnRefreshVoices" title="Recargar voces" style="width:40px;padding:0;">↻</button>
             </div>
             <div>
               <div class="row-between"><span>Velocidad</span><span id="rateLabel" class="tabular-nums">1.2x</span></div>
@@ -836,19 +839,9 @@
                 <button type="button" class="btn" id="btnApplyCustomSleep">Activar</button>
               </div>
             </div>
-            <label class="row-between" style="cursor:pointer;">
-              <span>Play automática continua (playlist)</span>
-              <input type="checkbox" id="chkAutoplayPlaylist" style="accent-color:var(--accent);" />
-            </label>
-            <label class="row-between" style="cursor:pointer;">
-              <span>Reproducir automáticamente al cargar</span>
-              <input type="checkbox" id="chkAutoplayOnLoad" style="accent-color:var(--accent);" />
-            </label>
           </div>
 
-          <hr class="divider" />
-
-          <div class="settings-section">
+          <div id="settingsAppearancePane" class="settings-section" style="display:none;">
             <h3>Apariencia y tipografía</h3>
             <select id="themeSelect" class="select-ctrl" style="display:none;">
               <option value="dark">Dark</option>
@@ -861,26 +854,26 @@
               <option value="sepia">Sepia</option>
               <option value="celestes">Celestes</option>
             </select>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;" id="themeGrid">
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="dark">Dark</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="high-contrast">Alto Contraste</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="terminal">Terminal</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="light">Light</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="blue">Blue</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="gothic">Gothic</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="vampire">Vampire</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="sepia">Sepia</button>
-              <button type="button" class="btn" style="padding:0 6px;font-size:11px;" data-theme-btn="celestes">Celestes</button>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="themeGrid">
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="dark">Dark</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="high-contrast">Alto Contraste</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="terminal">Terminal</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="light">Light</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="blue">Blue</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="gothic">Gothic</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="vampire">Vampire</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="sepia">Sepia</button>
+              <button type="button" class="btn" style="padding:0 8px;font-size:13px;" data-theme-btn="celestes">Celestes</button>
             </div>
             <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
               <button type="button" class="seg-btn active" data-font="serif">Serif</button>
               <button type="button" class="seg-btn" data-font="sans">Sans</button>
               <button type="button" class="seg-btn" data-font="mono">Mono</button>
             </div>
-            <div class="row-between input-ctrl" style="padding:0 8px;">
-              <button type="button" class="icon-btn" id="btnFontDec"><strong>A-</strong></button>
-              <span id="fontSizeLabel" class="tabular-nums">18 px</span>
-              <button type="button" class="icon-btn" id="btnFontInc"><strong>A+</strong></button>
+            <div class="row-between input-ctrl" style="padding:0 12px;height:42px;">
+              <button type="button" class="icon-btn" id="btnFontDec" style="font-size:14px;padding:6px 10px;"><strong>A-</strong></button>
+              <span id="fontSizeLabel" class="tabular-nums" style="font-size:14px;font-weight:700;">18 px</span>
+              <button type="button" class="icon-btn" id="btnFontInc" style="font-size:14px;padding:6px 10px;"><strong>A+</strong></button>
             </div>
             <div class="segmented" style="display:grid;grid-template-columns:repeat(3,1fr);">
               <button type="button" class="seg-btn" data-width="620px">Estrecho</button>
@@ -888,19 +881,85 @@
               <button type="button" class="seg-btn" data-width="960px">Amplio</button>
             </div>
           </div>
-          </div>
 
           <div id="settingsPronPane" class="settings-section" style="display:none;">
             <div>
               <h3>Pronunciación personalizada</h3>
-              <p style="margin:4px 0 0;font-size:11px;color:var(--text-muted);">Sustituye siglas, nombres o términos al leer el documento activo.</p>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--text-muted);">Sustituye siglas, nombres o términos al leer el documento activo.</p>
             </div>
             <div class="pron-form">
               <input type="text" id="pronSearch" class="input-ctrl" placeholder="Original (ej. IA)" />
               <input type="text" id="pronReplace" class="input-ctrl" placeholder="Leer como..." />
-              <button type="button" class="btn" id="btnAddPron">+</button>
+              <button type="button" class="btn" id="btnAddPron" style="font-size:16px;padding:0 14px;">+</button>
             </div>
-            <div id="pronList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="pronList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Content Modal -->
+  <div class="settings-modal-backdrop" id="addModalBackdrop">
+    <div class="settings-modal" id="addModal" role="dialog" aria-modal="true" aria-label="Añadir contenido" style="width:min(100%,560px);">
+      <div class="settings-modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--accent);font-weight:800;">+</span>
+          <strong>Añadir contenido</strong>
+        </div>
+        <button type="button" class="btn" id="btnCloseAddModal" aria-label="Cerrar añadir contenido" style="height:36px;width:36px;padding:0;font-size:15px;">✕</button>
+      </div>
+      <div class="settings-modal-tabs add-modal-tabs">
+        <div class="segmented" role="tablist" aria-label="Opciones para añadir contenido">
+          <button type="button" class="seg-btn active" id="tabAddText" data-add-tab="text" role="tab" aria-selected="true">Texto</button>
+          <button type="button" class="seg-btn" id="tabAddFile" data-add-tab="file" role="tab" aria-selected="false">Archivo</button>
+          <button type="button" class="seg-btn" id="tabAddUrl" data-add-tab="url" role="tab" aria-selected="false">URL</button>
+          <button type="button" class="seg-btn" id="tabAddHtml" data-add-tab="html" role="tab" aria-selected="false">HTML</button>
+        </div>
+      </div>
+      <div class="settings-modal-body">
+        <div class="settings-panel">
+          <div id="addTextPane" class="settings-section">
+            <div>
+              <label class="add-field-label" for="quickAddTitle">Título (opcional)</label>
+              <input type="text" id="quickAddTitle" class="input-ctrl" style="width:100%;" placeholder="Ej. Apuntes de estudio o título del texto..." />
+            </div>
+            <div>
+              <label class="add-field-label" for="quickAddText">Contenido</label>
+              <textarea id="quickAddText" class="add-textarea" placeholder="Pega o escribe aquí el texto que deseas guardar y escuchar..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnQuickAddBlank">Abrir nota en blanco</button>
+              <button type="button" class="btn btn-primary" id="btnQuickAddText" disabled>Añadir al lector</button>
+            </div>
+          </div>
+
+          <div id="addFilePane" class="settings-section" style="display:none;">
+            <button type="button" id="btnTriggerFile" class="add-dropzone">
+              <span style="font-size:28px;">📄</span>
+              <strong style="font-size:15px;">Seleccionar PDF, Word (.docx/.doc) o TXT</strong>
+              <span style="font-size:13px;color:var(--text-muted);">Haz clic para elegir uno o varios archivos, o suéltalos aquí.</span>
+            </button>
+          </div>
+
+          <div id="addUrlPane" class="settings-section" style="display:none;">
+            <textarea id="multiUrlInput" class="add-textarea" placeholder="Pega aquí texto, notas o listas con una o varias URLs mezcladas (se creará un ítem de lectura por cada enlace válido)..."></textarea>
+            <div class="multi-url-meta">
+              <span id="multiUrlCounts">Las URLs inválidas o fallidas se registran sin detener las demás.</span>
+              <span id="multiUrlProgress" style="color:var(--accent);font-weight:600;"></span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnClearMultiUrls" style="display:none;">Limpiar</button>
+              <button type="button" class="btn btn-primary" id="btnExtractMultiUrls" disabled>🌐 Extraer URLs</button>
+            </div>
+            <div class="multi-url-report" id="multiUrlReport"></div>
+          </div>
+
+          <div id="addHtmlPane" class="settings-section" style="display:none;">
+            <textarea id="rawHtmlInput" class="add-textarea mono" placeholder="Pega aquí el código fuente HTML de cualquier página web..."></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" id="btnProcessHtml">Procesar HTML</button>
+            </div>
           </div>
         </div>
       </div>
@@ -993,8 +1052,9 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     fileInput: $('fileInput'),
-    btnTriggerFile: $('btnTriggerFile'), statusBanner: $('statusBanner'),
-    rawHtmlBar: $('rawHtmlBar'), rawHtmlInput: $('rawHtmlInput'),
+    btnTriggerFile: $('btnTriggerFile'),
+    rawHtmlInput: $('rawHtmlInput'),
+    addModalBackdrop: $('addModalBackdrop'), btnOpenAddModal: $('btnOpenAddModal'),
     sidebar: $('sidebar'), drawerBackdrop: $('drawerBackdrop'),
     libSearchInput: $('libSearchInput'), libSortSelect: $('libSortSelect'),
     storageMeter: $('storageMeter'), libraryList: $('libraryList'),
@@ -1005,7 +1065,6 @@
     pitchRange: $('pitchRange'), pitchLabel: $('pitchLabel'),
     sleepSelect: $('sleepSelect'), customSleepRow: $('customSleepRow'),
     customSleepInput: $('customSleepInput'), sleepCountdown: $('sleepCountdown'),
-    chkAutoplayPlaylist: $('chkAutoplayPlaylist'), chkAutoplayOnLoad: $('chkAutoplayOnLoad'),
     themeSelect: $('themeSelect'), fontSizeLabel: $('fontSizeLabel'),
     pronSearch: $('pronSearch'), pronReplace: $('pronReplace'), pronList: $('pronList'),
     docTitleInput: $('docTitleInput'), searchInTextInput: $('searchInTextInput'),
@@ -1017,7 +1076,7 @@
     dropOverlay: $('dropOverlay')
   };
 
-  function setStatus(msg) { els.statusBanner.textContent = msg; }
+  function setStatus(_msg) {}
 
   function persistPrefs() {
     prefs.activeItemId = activeId;
@@ -1073,8 +1132,6 @@
     if ($('headerRateTag')) $('headerRateTag').textContent = `${Number(prefs.rate).toFixed(1)}x`;
     els.pitchRange.value = String(prefs.pitch);
     els.pitchLabel.textContent = `${Number(prefs.pitch).toFixed(1)}x`;
-    els.chkAutoplayPlaylist.checked = !!prefs.autoplayPlaylist;
-    els.chkAutoplayOnLoad.checked = !!prefs.autoplayOnLoad;
     els.btnAutoplayToggle.textContent = `🔁 Autoplay: ${prefs.autoplayPlaylist ? 'ON' : 'OFF'}`;
     els.btnAutoplayToggle.style.borderColor = prefs.autoplayPlaylist ? 'var(--accent)' : 'var(--border-subtle)';
     els.btnAutoplayToggle.style.color = prefs.autoplayPlaylist ? 'var(--accent)' : 'var(--text-secondary)';
@@ -1786,11 +1843,6 @@
         toolbar.innerHTML = `
           <div class="nf-list-toolbar-row">
             <div class="nf-list-toolbar-group">
-              <span style="font-size:11px;font-weight:600;color:var(--text-secondary);">Ancho filas</span>
-              <input type="range" id="nfListWidthRange" min="45" max="100" step="1" value="${listPct}" style="width:120px;accent-color:var(--accent);cursor:pointer;" title="Cambiar ancho de las filas" />
-              <span id="nfListWidthLabel" class="tabular-nums" style="font-size:11px;font-weight:600;min-width:34px;">${listPct}%</span>
-            </div>
-            <div class="nf-list-toolbar-group">
               <div class="segmented" id="nfListLinesSeg">
                 <button type="button" class="seg-btn active" data-lines="full">Completo</button>
               </div>
@@ -1819,15 +1871,6 @@
           ` : ''}
         `;
 
-        const wRange = toolbar.querySelector('#nfListWidthRange');
-        const wLabel = toolbar.querySelector('#nfListWidthLabel');
-        wRange.oninput = () => {
-          const val = Math.min(100, Math.max(45, Number(wRange.value) || 67));
-          prefs.listRowWidth = val;
-          shell.style.setProperty('--list-row-width', val + '%');
-          wLabel.textContent = val + '%';
-          persistPrefs();
-        };
         toolbar.querySelector('#nfListLinesSeg').onclick = (e) => {
           const b = e.target.closest('[data-lines]');
           if (b) { prefs.listTitleLines = b.dataset.lines; persistPrefs(); renderLibrary(); }
@@ -1869,8 +1912,6 @@
               const nextPct = Math.min(100, Math.max(45, Math.round(((halfSpan * 2) / rect.width) * 100)));
               prefs.listRowWidth = nextPct;
               shell.style.setProperty('--list-row-width', nextPct + '%');
-              wRange.value = String(nextPct);
-              wLabel.textContent = nextPct + '%';
             };
             const onUp = () => {
               handleEl.classList.remove('active');
@@ -2078,7 +2119,7 @@
     els.pronList.innerHTML = '';
     if (!item || !rules.length) {
       const empty = document.createElement('p');
-      empty.style.cssText = 'margin:0;padding:12px;text-align:center;border-radius:8px;border:1px dashed var(--border-subtle);color:var(--text-muted);font-size:12px;';
+      empty.style.cssText = 'margin:0;padding:16px;text-align:center;border-radius:8px;border:1px dashed var(--border-subtle);color:var(--text-muted);font-size:14px;';
       empty.textContent = 'Sin reglas para el documento activo.';
       els.pronList.appendChild(empty);
       return;
@@ -2669,6 +2710,7 @@
       }
     }
     els.fileInput.value = '';
+    setAddModalOpen(false);
   }
 
   function isInvalidProxyPayload(payload) {
@@ -2912,7 +2954,10 @@
         openBtn.textContent = 'Abrir';
         openBtn.onclick = () => {
           const found = library.find(x => x.id === entry.itemId);
-          if (found) openInReader(found, false);
+          if (found) {
+            openInReader(found, false);
+            setAddModalOpen(false);
+          }
         };
         row.appendChild(openBtn);
       }
@@ -2928,7 +2973,7 @@
 
     if (!validUrls.length) {
       urlBatchReport = initial;
-      $('multiUrlBar').classList.add('visible');
+      setAddModalOpen(true, 'url');
       renderMultiUrlReport();
       setStatus(invalidUrls.length ? `${invalidUrls.length} URL(s) no válidas y ninguna válida.` : 'No se encontró ninguna URL válida.');
       return;
@@ -2936,7 +2981,7 @@
 
     isExtractingUrls = true;
     urlBatchReport = [...initial];
-    $('multiUrlBar').classList.add('visible');
+    setAddModalOpen(true, 'url');
     renderMultiUrlReport();
 
     const succeeded = [];
@@ -2995,8 +3040,8 @@
       const hasProblems = failedCount > 0 || invalidUrls.length > 0;
       if (!hasProblems) {
         $('multiUrlInput').value = '';
-        const textTab = document.querySelector('#sourceTabs [data-mode="text"]');
-        if (textTab) textTab.click();
+        setAddTab('text');
+        setAddModalOpen(false);
         setStatus(succeeded.length === 1 ? 'Artículo extraído y guardado.' : `${succeeded.length} enlaces extraídos y guardados.`);
       } else {
         setStatus(`${succeeded.length} extraída(s) · ${failedCount} error · ${invalidUrls.length} inválida(s).`);
@@ -3011,19 +3056,23 @@
 
   // Events
   function closeMobileDrawer() { els.sidebar.classList.remove('mobile-open'); els.drawerBackdrop.classList.remove('visible'); }
-  let settingsTab = 'general';
+  let settingsTab = 'voice';
   function setSettingsTab(tab) {
-    settingsTab = tab === 'pronunciation' ? 'pronunciation' : 'general';
-    const isPron = settingsTab === 'pronunciation';
-    if ($('settingsGeneralPane')) $('settingsGeneralPane').style.display = isPron ? 'none' : 'flex';
-    if ($('settingsPronPane')) $('settingsPronPane').style.display = isPron ? 'flex' : 'none';
-    if ($('tabSettingsGeneral')) {
-      $('tabSettingsGeneral').classList.toggle('active', !isPron);
-      $('tabSettingsGeneral').setAttribute('aria-selected', !isPron ? 'true' : 'false');
+    settingsTab = (tab === 'appearance' || tab === 'pronunciation') ? tab : 'voice';
+    if ($('settingsVoicePane')) $('settingsVoicePane').style.display = settingsTab === 'voice' ? 'flex' : 'none';
+    if ($('settingsAppearancePane')) $('settingsAppearancePane').style.display = settingsTab === 'appearance' ? 'flex' : 'none';
+    if ($('settingsPronPane')) $('settingsPronPane').style.display = settingsTab === 'pronunciation' ? 'flex' : 'none';
+    if ($('tabSettingsVoice')) {
+      $('tabSettingsVoice').classList.toggle('active', settingsTab === 'voice');
+      $('tabSettingsVoice').setAttribute('aria-selected', settingsTab === 'voice' ? 'true' : 'false');
+    }
+    if ($('tabSettingsAppearance')) {
+      $('tabSettingsAppearance').classList.toggle('active', settingsTab === 'appearance');
+      $('tabSettingsAppearance').setAttribute('aria-selected', settingsTab === 'appearance' ? 'true' : 'false');
     }
     if ($('tabSettingsPron')) {
-      $('tabSettingsPron').classList.toggle('active', isPron);
-      $('tabSettingsPron').setAttribute('aria-selected', isPron ? 'true' : 'false');
+      $('tabSettingsPron').classList.toggle('active', settingsTab === 'pronunciation');
+      $('tabSettingsPron').setAttribute('aria-selected', settingsTab === 'pronunciation' ? 'true' : 'false');
     }
   }
   function setSettingsModalOpen(open) {
@@ -3056,6 +3105,9 @@
     applyThemeAndTypography();
     renderLibrary();
   }
+  if ($('btnBrandLateral')) {
+    $('btnBrandLateral').onclick = () => setLibraryViewMode('lateral');
+  }
   $('btnMobileMenu').onclick = () => {
     if (prefs.sidebarFullscreen) {
       prefs.sidebarFullscreen = false;
@@ -3077,21 +3129,66 @@
     applyThemeAndTypography();
   });
 
-  $('sourceTabs').onclick = (e) => {
-    const btn = e.target.closest('[data-mode]');
-    if (!btn) return;
-    document.querySelectorAll('#sourceTabs .seg-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const mode = btn.dataset.mode;
-    els.btnTriggerFile.style.display = mode === 'file' ? 'inline-flex' : 'none';
-    els.statusBanner.style.display = (mode === 'text' || mode === 'html' || mode === 'url') ? 'inline' : 'none';
-    if (mode === 'url') els.statusBanner.textContent = 'Pega una o varias URLs debajo para extraer los artículos';
-    else if (mode === 'html') els.statusBanner.textContent = 'Pega el código HTML debajo para extraer el artículo';
-    els.rawHtmlBar.classList.toggle('visible', mode === 'html');
-    $('multiUrlBar').classList.toggle('visible', mode === 'url');
-    if (mode === 'url') updateMultiUrlPreview();
-    if (mode === 'file') els.fileInput.click();
-  };
+  let addTab = 'text';
+  function setAddTab(tab) {
+    addTab = (tab === 'file' || tab === 'url' || tab === 'html') ? tab : 'text';
+    if ($('addTextPane')) $('addTextPane').style.display = addTab === 'text' ? 'flex' : 'none';
+    if ($('addFilePane')) $('addFilePane').style.display = addTab === 'file' ? 'flex' : 'none';
+    if ($('addUrlPane')) $('addUrlPane').style.display = addTab === 'url' ? 'flex' : 'none';
+    if ($('addHtmlPane')) $('addHtmlPane').style.display = addTab === 'html' ? 'flex' : 'none';
+    document.querySelectorAll('[data-add-tab]').forEach(b => {
+      const active = b.dataset.addTab === addTab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (addTab === 'url') updateMultiUrlPreview();
+  }
+  function setAddModalOpen(open, tab) {
+    if (tab) setAddTab(tab);
+    if (!els.addModalBackdrop) return;
+    els.addModalBackdrop.classList.toggle('open', open);
+    if (els.btnOpenAddModal) {
+      els.btnOpenAddModal.setAttribute('aria-expanded', open ? 'true' : 'false');
+      els.btnOpenAddModal.style.background = open ? 'var(--accent)' : 'var(--accent-soft)';
+      els.btnOpenAddModal.style.color = open ? 'var(--accent-contrast)' : 'var(--accent)';
+    }
+  }
+  if (els.btnOpenAddModal) {
+    els.btnOpenAddModal.onclick = () => {
+      const isOpen = els.addModalBackdrop?.classList.contains('open');
+      setAddModalOpen(!isOpen);
+    };
+  }
+  if ($('btnCloseAddModal')) $('btnCloseAddModal').onclick = () => setAddModalOpen(false);
+  if (els.addModalBackdrop) {
+    els.addModalBackdrop.onclick = (e) => {
+      if (e.target === els.addModalBackdrop) setAddModalOpen(false);
+    };
+  }
+  document.querySelectorAll('[data-add-tab]').forEach(b => {
+    b.onclick = () => setAddTab(b.dataset.addTab);
+  });
+  if ($('quickAddText')) {
+    $('quickAddText').oninput = () => {
+      if ($('btnQuickAddText')) $('btnQuickAddText').disabled = !$('quickAddText').value.trim();
+    };
+  }
+  if ($('btnQuickAddText')) {
+    $('btnQuickAddText').onclick = () => {
+      const body = ($('quickAddText')?.value || '').trim();
+      if (!body) return;
+      const firstLine = (body.split(/\r?\n/).find(l => l.trim()) || '').trim();
+      const title = ($('quickAddTitle')?.value || '').trim() || firstLine.replace(/^#+\s*/, '').slice(0, 70) || 'Lectura de texto';
+      addDoc({ title, text: body, sourceType: 'text' });
+      if ($('quickAddTitle')) $('quickAddTitle').value = '';
+      if ($('quickAddText')) $('quickAddText').value = '';
+      if ($('btnQuickAddText')) $('btnQuickAddText').disabled = true;
+      setAddModalOpen(false);
+    };
+  }
+  if ($('btnQuickAddBlank')) {
+    $('btnQuickAddBlank').onclick = () => { createBlankDoc(); setAddModalOpen(false); };
+  }
 
   $('multiUrlInput').oninput = updateMultiUrlPreview;
   $('btnExtractMultiUrls').onclick = () => processUrlList($('multiUrlInput').value);
@@ -3103,11 +3200,18 @@
   };
 
   els.btnTriggerFile.onclick = () => els.fileInput.click();
+  els.btnTriggerFile.ondragover = (e) => { e.preventDefault(); };
+  els.btnTriggerFile.ondrop = (e) => {
+    e.preventDefault();
+    if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+  };
   els.fileInput.onchange = (e) => handleFiles(e.target.files);
   $('btnProcessHtml').onclick = () => {
     try {
       addDoc(extractFromHtml(els.rawHtmlInput.value, 'HTML manual', 'html'));
-      els.rawHtmlInput.value = ''; setStatus('HTML procesado.');
+      els.rawHtmlInput.value = '';
+      setAddModalOpen(false);
+      setStatus('HTML procesado.');
     } catch (err) { setStatus(err.message); }
   };
 
@@ -3121,7 +3225,8 @@
   if ($('btnCloseSettings')) {
     $('btnCloseSettings').onclick = () => setSettingsModalOpen(false);
   }
-  if ($('tabSettingsGeneral')) $('tabSettingsGeneral').onclick = () => setSettingsTab('general');
+  if ($('tabSettingsVoice')) $('tabSettingsVoice').onclick = () => setSettingsTab('voice');
+  if ($('tabSettingsAppearance')) $('tabSettingsAppearance').onclick = () => setSettingsTab('appearance');
   if ($('tabSettingsPron')) $('tabSettingsPron').onclick = () => setSettingsTab('pronunciation');
   if (els.settingsModalBackdrop) {
     els.settingsModalBackdrop.onclick = (e) => {
@@ -3215,8 +3320,6 @@
   $('btnRefreshVoices').onclick = loadVoices;
   els.rateRange.oninput = () => { prefs.rate = parseFloat(els.rateRange.value); applyThemeAndTypography(); const it = getActiveItem(); updatePlayerUI(buildBlocks(it?.texto || '', it?.reglasPronunciacion || [], it?.titulo || 'Documento sin título')); };
   els.pitchRange.oninput = () => { prefs.pitch = parseFloat(els.pitchRange.value); applyThemeAndTypography(); };
-  els.chkAutoplayPlaylist.onchange = () => { prefs.autoplayPlaylist = els.chkAutoplayPlaylist.checked; applyThemeAndTypography(); };
-  els.chkAutoplayOnLoad.onchange = () => { prefs.autoplayOnLoad = els.chkAutoplayOnLoad.checked; applyThemeAndTypography(); };
   els.btnAutoplayToggle.onclick = () => { prefs.autoplayPlaylist = !prefs.autoplayPlaylist; applyThemeAndTypography(); };
 
   els.sleepSelect.onchange = () => {
@@ -3325,6 +3428,11 @@
     else if (e.code === 'ArrowRight') { e.preventDefault(); $('btnNextBlock').click(); }
     else if (e.code === 'ArrowLeft') { e.preventDefault(); $('btnPrevBlock').click(); }
     else if (e.code === 'Escape') {
+      if (els.addModalBackdrop?.classList.contains('open')) {
+        e.preventDefault();
+        setAddModalOpen(false);
+        return;
+      }
       if (els.settingsModalBackdrop?.classList.contains('open')) {
         e.preventDefault();
         setSettingsModalOpen(false);
