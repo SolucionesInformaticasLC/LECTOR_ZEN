@@ -690,7 +690,7 @@
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <button type="button" class="btn mobile-only btn-lib-trigger" id="btnMobileMenu" aria-label="Abrir biblioteca">☰</button>
-      <button type="button" class="brand" id="btnBrandLateral" style="min-width:0;" title="Volver a vista lateral" aria-label="Lector Universal: volver a vista lateral">
+      <button type="button" class="brand" id="btnBrandLateral" style="min-width:0;" title="Cambiar a vista expandida" aria-label="Lector Universal: cambiar a vista expandida">
         <span class="brand-icon">🎧</span>
         <span style="overflow:hidden;text-overflow:ellipsis;">Lector Universal</span>
       </button>
@@ -1147,6 +1147,11 @@
     if (menuBtn) {
       menuBtn.innerHTML = '☰';
       menuBtn.title = isFs ? 'Volver al lector' : 'Abrir biblioteca';
+    }
+    const brandBtn = $('btnBrandLateral');
+    if (brandBtn) {
+      brandBtn.title = isFs ? 'Cambiar a vista lateral' : 'Cambiar a vista expandida';
+      brandBtn.setAttribute('aria-label', isFs ? 'Lector Universal: cambiar a vista lateral' : 'Lector Universal: cambiar a vista expandida');
     }
     persistPrefs();
   }
@@ -3106,7 +3111,7 @@
     renderLibrary();
   }
   if ($('btnBrandLateral')) {
-    $('btnBrandLateral').onclick = () => setLibraryViewMode('lateral');
+    $('btnBrandLateral').onclick = () => setLibraryViewMode(prefs.sidebarFullscreen ? 'lateral' : 'expanded');
   }
   $('btnMobileMenu').onclick = () => {
     if (prefs.sidebarFullscreen) {
