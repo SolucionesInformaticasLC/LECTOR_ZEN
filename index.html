@@ -1996,6 +1996,75 @@
     }
 
     list.forEach((item, idx) => {
+      const isEditingFields = editingListFieldsId === item.id;
+      if (isEditingFields) {
+        const ed = document.createElement('div');
+        ed.className = 'nf-list-editor';
+        ed.style.cssText = 'border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;';
+        ed.onclick = (e) => e.stopPropagation();
+        ed.innerHTML = `
+          <div class="nf-list-field">
+            <label>Título</label>
+            <input type="text" class="input-ctrl" data-fld="titulo" value="${escapeHtml(item.titulo || '')}" placeholder="Título de la lectura" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div class="nf-list-field" style="flex:1;min-width:0;">
+              <label>Autor / Nota</label>
+              <input type="text" class="input-ctrl" data-fld="author" value="${escapeHtml(item.author || '')}" placeholder="Opcional" />
+            </div>
+            <div class="nf-list-field" style="width:92px;flex-shrink:0;">
+              <label>Tipo</label>
+              <select class="select-ctrl" data-fld="sourceType">
+                <option value="text" ${item.sourceType === 'text' ? 'selected' : ''}>Texto</option>
+                <option value="pdf" ${item.sourceType === 'pdf' ? 'selected' : ''}>PDF</option>
+                <option value="docx" ${item.sourceType === 'docx' || item.sourceType === 'doc' ? 'selected' : ''}>Word</option>
+                <option value="txt" ${item.sourceType === 'txt' ? 'selected' : ''}>TXT</option>
+                <option value="url" ${item.sourceType === 'url' ? 'selected' : ''}>URL</option>
+                <option value="html" ${item.sourceType === 'html' ? 'selected' : ''}>HTML</option>
+              </select>
+            </div>
+          </div>
+          <div class="nf-list-field">
+            <label>URL o referencia</label>
+            <input type="text" class="input-ctrl" data-fld="sourceUrl" value="${escapeHtml(item.sourceUrl || '')}" placeholder="https://... (opcional)" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;">
+            <button type="button" class="btn" data-fld-fulltext style="margin-right:auto;">📝 Texto completo</button>
+            <button type="button" class="btn" data-fld-cancel>Cancelar</button>
+            <button type="button" class="btn btn-primary" data-fld-save>✓ Guardar</button>
+          </div>
+        `;
+        const inpTitle = ed.querySelector('[data-fld="titulo"]');
+        const inpAuthor = ed.querySelector('[data-fld="author"]');
+        const selType = ed.querySelector('[data-fld="sourceType"]');
+        const inpUrl = ed.querySelector('[data-fld="sourceUrl"]');
+        const saveFields = () => {
+          item.titulo = (inpTitle.value || '').trim() || 'Lectura sin título';
+          const a = (inpAuthor.value || '').trim();
+          if (a) item.author = a; else delete item.author;
+          const u = (inpUrl.value || '').trim();
+          if (u) item.sourceUrl = u; else delete item.sourceUrl;
+          item.sourceType = selType.value || item.sourceType;
+          item.updatedAt = Date.now();
+          editingListFieldsId = null;
+          persistLibrary();
+          setStatus('Campos de la lectura actualizados.');
+          renderAll();
+        };
+        requestAnimationFrame(() => { inpTitle.focus(); inpTitle.select(); });
+        [inpTitle, inpAuthor, inpUrl].forEach(el => {
+          el.onkeydown = (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); saveFields(); }
+            else if (e.key === 'Escape') { e.preventDefault(); editingListFieldsId = null; renderLibrary(); }
+          };
+        });
+        ed.querySelector('[data-fld-save]').onclick = saveFields;
+        ed.querySelector('[data-fld-cancel]').onclick = () => { editingListFieldsId = null; renderLibrary(); };
+        ed.querySelector('[data-fld-fulltext]').onclick = () => { saveFields(); activeId = item.id; isEditing = true; renderAll(); closeMobileDrawer(); };
+        els.libraryList.appendChild(ed);
+        return;
+      }
+
       const div = document.createElement('div');
       const isEditingTitle = editingTitleId === item.id;
       const speakingThis = isPlaying && bgState && bgState.id === item.id;
@@ -2039,8 +2108,7 @@
             <button type="button" class="lib-btn" data-down="${item.id}" ${idx === list.length - 1 ? 'disabled' : ''} title="Bajar">↓</button>
           </div>
           <div class="lib-btn-group">
-            <button type="button" class="lib-btn" data-rename="${item.id}" title="Renombrar título">✎</button>
-            <button type="button" class="lib-btn" data-edit="${item.id}" title="Editar contenido">📝</button>
+            <button type="button" class="lib-btn" data-rename="${item.id}" title="Editar campos y texto">✎</button>
             <button type="button" class="lib-btn danger" data-del="${item.id}" title="Eliminar">🗑</button>
           </div>
         </div>
@@ -2099,11 +2167,11 @@
         if (e.target.closest('.lib-footer') || e.target.closest('.lib-rename-row') || e.target.closest('.lib-grip')) {
           if (e.target.closest('[data-up]')) { moveItem(item.id, -1, filteredIds); return; }
           if (e.target.closest('[data-down]')) { moveItem(item.id, 1, filteredIds); return; }
-          if (e.target.closest('[data-rename]')) { editingTitleId = item.id; renderLibrary(); return; }
-          if (e.target.closest('[data-edit]')) { activeId = item.id; isEditing = true; renderAll(); closeMobileDrawer(); return; }
+          if (e.target.closest('[data-rename]')) { editingListFieldsId = item.id; renderLibrary(); return; }
           if (e.target.closest('[data-del]')) {
             if (bgState && bgState.id === item.id) stopSpeech();
             if (editingTitleId === item.id) editingTitleId = null;
+            if (editingListFieldsId === item.id) editingListFieldsId = null;
             library = library.filter(x => x.id !== item.id);
             if (activeId === item.id) activeId = library[0]?.id || null;
             persistLibrary(); renderAll(); return;
