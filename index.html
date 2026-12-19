@@ -1002,7 +1002,7 @@
   const DEMO_ES = "## La lectura digital asistida por voz\nLa síntesis de voz moderna permite transformar cualquier artículo web, documento PDF o archivo de texto en una experiencia auditiva continua.\nIncluso cuando aparecen cifras con punto como 3.14, 1.000 o versiones como 2026.12, el lector mantiene intactos los números y divide únicamente al final de cada oración.\nTambién omite enlaces como https://ejemplo.com/articulo y símbolos como *asteriscos*, #etiquetas o barras/diagonales para que la narración suene completamente natural.";
   const DEMO_EN = "## Voice-Assisted Digital Reading\nModern browser speech synthesis turns any web article, PDF document, or pasted note into a seamless listening experience.\nEven when decimal values like 3.14 or 99.95 appear inside a sentence, the engine preserves numbers cleanly and splits only at true sentence boundaries.\nIt also skips raw URLs like https://example.com/guide and formatting characters so the narration stays crisp and natural.";
 
-  const defaultListFields = { index: true, source: true, date: true, stats: true, progress: true, actions: true };
+  const defaultListFields = { date: true, stats: true, progress: true, actions: true };
   const defaultPrefs = {
     theme: 'dark', fontFamily: 'serif', fontSize: 18, readingWidth: '760px',
     sidebarWidth: 380, sidebarFullscreen: false, catalogLayout: 'list',
@@ -1763,7 +1763,6 @@
 
         const metaParts = [];
         if (item.author) metaParts.push(`<span style="color:var(--text-secondary);">${escapeHtml(item.author)}</span>`);
-        if (lf.source) metaParts.push(`<span>${item.sourceType.toUpperCase()}</span>`);
         if (lf.date) metaParts.push(`<span title="Fecha de creación">${dateStr}</span>`);
         if (lf.stats && item.totalParrafos > 0) metaParts.push(`<span>${item.totalParrafos} orac.${remMins > 0 ? ` · ~${remMins} min` : ''}</span>`);
         if (lf.progress) metaParts.push(`<span style="font-weight:600;color:${statusColor};">${statusText}</span>`);
@@ -1771,9 +1770,7 @@
 
         row.innerHTML = `
           <div class="nf-list-left">
-            ${lf.index ? `<div class="lib-grip" style="padding-top:${isSingleLine ? '0' : '2px'};" title="Arrastrar para reordenar">⋮⋮ <span class="tabular-nums">${String(idx + 1).padStart(2, '0')}</span></div>` : ''}
             <button type="button" class="nf-cover-play ${speakingThis ? 'playing' : ''}" style="background:${speakingThis ? 'var(--accent)' : 'var(--bg-elevated)'};color:${speakingThis ? 'var(--accent-contrast)' : 'var(--text-main)'};" data-play="${item.id}" title="${speakingThis && !isPaused ? 'Pausar' : 'Escuchar'}">${speakingThis && !isPaused ? '⏸' : '▶'}</button>
-            ${lf.source ? `<span class="nf-list-src" title="${item.sourceType.toUpperCase()}">${getSourceGlyph(item.sourceType)}</span>` : ''}
             <div class="nf-list-title-wrap">
               <div class="nf-list-title size-${tSize} lines-${tLines}" data-title-text="${item.id}" title="${escapeHtml(item.titulo || 'Sin título')} (doble clic para editar campos)">${escapeHtml(item.titulo || 'Sin título')}</div>
               ${metaPos === 'below' ? metaHtml : ''}
@@ -1786,8 +1783,7 @@
                 <div class="lib-btn-group">
                   <button type="button" class="lib-btn" data-up="${item.id}" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
                   <button type="button" class="lib-btn" data-down="${item.id}" ${idx === list.length - 1 ? 'disabled' : ''} title="Bajar">↓</button>
-                  <button type="button" class="lib-btn" data-rename="${item.id}" title="Editar campos (título, autor, tipo)">✎</button>
-                  <button type="button" class="lib-btn" data-edit="${item.id}" title="Editar texto completo">📝</button>
+                  <button type="button" class="lib-btn" data-rename="${item.id}" title="Editar campos y texto">✎</button>
                   <button type="button" class="lib-btn danger" data-del="${item.id}" title="Eliminar">🗑</button>
                 </div>
               ` : `
@@ -1866,8 +1862,6 @@
         const toolbar = document.createElement('div');
         toolbar.className = 'nf-list-toolbar';
         const fieldDefs = [
-          { key: 'index', label: 'N.º' },
-          { key: 'source', label: 'Tipo' },
           { key: 'date', label: 'Fecha' },
           { key: 'stats', label: 'Extensión' },
           { key: 'progress', label: 'Avance' },
@@ -1876,9 +1870,6 @@
         toolbar.innerHTML = `
           <div class="nf-list-toolbar-row">
             <div class="nf-list-toolbar-group">
-              <div class="segmented" id="nfListLinesSeg">
-                <button type="button" class="seg-btn active" data-lines="full">Completo</button>
-              </div>
               <div class="segmented" id="nfListSizeSeg">
                 <button type="button" class="seg-btn ${(prefs.listTitleSize || 'md') === 'sm' ? 'active' : ''}" data-tsize="sm" title="Título pequeño">A-</button>
                 <button type="button" class="seg-btn ${(prefs.listTitleSize || 'md') === 'md' ? 'active' : ''}" data-tsize="md" title="Título normal">A</button>
@@ -1904,10 +1895,6 @@
           ` : ''}
         `;
 
-        toolbar.querySelector('#nfListLinesSeg').onclick = (e) => {
-          const b = e.target.closest('[data-lines]');
-          if (b) { prefs.listTitleLines = b.dataset.lines; persistPrefs(); renderLibrary(); }
-        };
         toolbar.querySelector('#nfListSizeSeg').onclick = (e) => {
           const b = e.target.closest('[data-tsize]');
           if (b) { prefs.listTitleSize = b.dataset.tsize; persistPrefs(); renderLibrary(); }
